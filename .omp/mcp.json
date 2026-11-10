@@ -1,0 +1,17 @@
+{
+	"$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
+	"mcpServers": {
+		"autocad": {
+			"type": "stdio",
+			"command": "/Users/longpt/.local/bin/autocad-mcp",
+			"env": {
+				"AUTOCAD_MCP_BACKEND": "ezdxf",
+				"ALLOWED_PATHS": "/Users/longpt/Documents/MyProject/house",
+				"TOOL_PACKS": "core,arch",
+				"DISCOVERY_MODE": "search",
+				"LOG_LEVEL": "WARNING"
+			},
+			"timeout": 120000
+		}
+	}
+}
