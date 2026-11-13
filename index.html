@@ -80,6 +80,7 @@
     <label><input type="checkbox" id="tNeighbors"> Nhà hàng xóm 2 bên</label>
     <label><input type="checkbox" id="tLabels"> Tên phòng</label>
     <label><input type="checkbox" id="tFurniture" checked> Nội thất</label>
+    <label><input type="checkbox" id="tFrame"> Cột, dầm BTCT</label>
   </div>
   <div class="cap">Đi trong nhà (góc nhìn người)</div>
   <div class="btns" id="walkBtns">
@@ -100,7 +101,8 @@
     Diện tích là thông thủy (lọt lòng). Tường bao 200, tường ngăn 100.<br>
     Cao tầng: trệt 3,6 m · lầu 3,4 m · tum 3,0 m.<br>
     Hai bên xây sát vách nên lấy sáng bằng mặt tiền, mặt hậu và <b>giếng trời trên cầu thang</b> (kính trên mái tum, lỗ thang thông suốt các tầng).<br>
-    Các WC xếp chồng thẳng đứng để gom ống cấp/thoát nước.
+    Các WC xếp chồng thẳng đứng để gom ống cấp/thoát nước.<br>
+    Khung BTCT: cột 220×300 nằm trong tường biên tại 5 trục (mặt tiền · 3,0 m · đầu và cuối lỗ thang · mặt hậu), dầm ngang nhà 220×400, dầm dọc tường biên 200×350, dầm viền lỗ thang, dầm conson ban công; tum thêm cột ở tường trước tum.
   </div>
 </div>
 <div id="walkHud" class="panel">
@@ -332,6 +334,7 @@ const M = {
   wallExt: tx(plaster(0xc4bbac, 0.06), 2, { side: THREE.DoubleSide }),           // tường bao: sơn xám ấm
   accent: mk(0x464b52, { roughness: 0.6 }),
   slab: tx(dots(0xb3ada3, [0x8f8a82, 0xcbc6bd], 2500), 1.5),
+  rc: tx(dots(0x9c9fa3, [0x7c7f84, 0xbfc2c6], 2500), 1.5),                       // bê tông cốt thép (cột, dầm)
   stair: tx(dots(0xcdbfa8, [0x8c7f6c, 0xe9e1d2, 0x6d6458], 5000, 2.2), 0.8, { roughness: 0.5 }),
   woodFloor: tx(planks(0xb5824f, 8), 1.2, { roughness: 0.6 }),                   // ván 150 mm
   tile: tx(tiles(0xe6dccb, 0xa79e90, 2), 1.2, { roughness: 0.35 }),              // gạch 600×600
@@ -663,6 +666,7 @@ const roof = new THREE.Group(); scene.add(roof);
 const site = new THREE.Group(); scene.add(site);
 const neighborL = new THREE.Group(), neighborR = new THREE.Group(); scene.add(neighborL, neighborR);
 const sectionHidden = [];      // tường biên 2 bên — ẩn khi bỏ tường bên
+const frame = [];              // cột + dầm BTCT — ẩn/hiện bằng ô "Cột, dầm BTCT"
 const labels = [];             // { obj, level, kind }
 const zones = [];              // { level, name, x0, x1, z0, z1 } — tên chỗ đang đứng khi đi bộ
 
@@ -711,7 +715,7 @@ function backBedroom(lv, name, blanket, exit) {
     { from: 1.6, to: 2.8, bottom: 1.9, top: 2.5, kind: 'window', panels: 2 },
     { from: 3.2, to: 4.6, bottom: 1.9, top: 2.5, kind: 'window', panels: 2 },
   ]);
-  wall(s, 'z', zf, Z_BK + 0.05, X_BR, X_BR + 0.1, y, wh, [{ from: zf + 0.15, to: zf + 0.9, top: 2.1, kind: 'door', swing: 1 }]);
+  wall(s, 'z', zf, Z_BK + 0.05, X_BR, X_BR + 0.1, y, wh, [{ from: zf + 0.15, to: zf + 0.9, top: 2.1, kind: 'open' }]);
   wall(s, 'x', X_BR + 0.1, W - EXT, Z_BK - 0.05, Z_BK + 0.05, y, wh, [{ from: 1.45, to: 2.1, bottom: 1.9, top: 2.5, kind: 'window', panels: 1 }]);
   wall(s, 'z', Z_BK + 0.05, D - EXT, X_WC - 0.05, X_WC + 0.05, y, wh, [{ from: Z_BK + 0.15, to: Z_BK + 0.85, top: 2.1, kind: 'door', swing: 1 }]);
   room(lv, name, X_BR + 0.1, W - EXT, zf, Z_BK - 0.05, M.woodFloor);
@@ -781,7 +785,7 @@ function backBedroom(lv, name, blanket, exit) {
     { from: 3.45, to: 4.5, top: 2.7, kind: 'glassdoor', panels: 2 },
   ], M.wallExt);
   wall(s, 'x', xp, W - EXT, zr - 0.05, zr + 0.05, y, wh, [{ from: 1.6, to: 4.4, bottom: 1.9, top: 2.5, kind: 'window', panels: 3 }]);   // ô kính cao lấy sáng từ phòng đọc
-  wall(s, 'z', zr + 0.05, Z_HALL + 0.05, xp, xp + 0.1, y, wh, [{ from: zr + 0.2, to: zr + 0.95, top: 2.1, kind: 'door', swing: 1 }]);
+  wall(s, 'z', zr + 0.05, Z_HALL + 0.05, xp, xp + 0.1, y, wh, [{ from: zr + 0.2, to: zr + 0.95, top: 2.1, kind: 'open' }]);
   wall(s, 'x', xp + 0.1, W - EXT, Z_HALL - 0.05, Z_HALL + 0.05, y, wh, [{ from: 3.2, to: 4.6, bottom: 1.9, top: 2.5, kind: 'window', panels: 2 }]);   // tường sau PN2 = mép trước lỗ thang, ô kính cao nhận sáng giếng trời cầu thang
   backBedroom(lv, 'Phòng ngủ 3', M.blanket[2], false);
   stairs(s, y, lv.h);
@@ -820,7 +824,7 @@ function backBedroom(lv, name, blanket, exit) {
   side(-1.2, 1.0, 1.0); side(1.0, Z_MID1 + 0.05, wh); side(Z_MID1 + 0.05, D, 1.1);
   wall(s, 'x', EXT, W - EXT, -1.2, -1.0, y, 1.0, [], M.wallExt);                   // lan can sân thượng trước
   wall(s, 'x', EXT, W - EXT, 1.0, 1.2, y, wh, [{ from: 1.3, to: 3.7, top: 2.4, kind: 'glassdoor', panels: 4 }], M.wallExt);
-  wall(s, 'x', EXT, W - EXT, Z_HALL - 0.05, Z_HALL + 0.05, y, wh, [{ from: 0.35, to: 1.15, top: 2.1, kind: 'door', swing: -1 }]);   // cửa bên trái bàn thờ; tường = mép trước lỗ thang
+  wall(s, 'x', EXT, W - EXT, Z_HALL - 0.05, Z_HALL + 0.05, y, wh, [{ from: 0.35, to: 1.15, top: 2.1, kind: 'open' }]);   // lối vào bên trái bàn thờ; tường = mép trước lỗ thang
   rail(s, 'z', Z_ST0, Z_ST1 - ST_W, X_ST + 0.03, y);
   // Khu giặt bên trái hành lang, để trống không vách (thông ra sảnh tum và lối đi sau cầu thang tới sân phơi)
   const zl = 7.0;                                                         // ranh sảnh tum | khu giặt
@@ -900,6 +904,41 @@ function backBedroom(lv, name, blanket, exit) {
   beam(roof, V(0.1, y1 - 0.05, D - 0.08), V(W - 0.1, y1 - 0.05, D - 0.08), 0.08, 0.08, M.metal);
 }
 
+// ================== KẾT CẤU BTCT ==================
+// Khung cột – dầm bê tông cốt thép. Hai bên là tường chung nên cột nằm trong tường biên (nhô 1 cm để thấy vệt cột).
+// Trục ngang nhà (z): mặt tiền | 3.0 | đầu lỗ thang | cuối lỗ thang | mặt hậu, cột 220 × 300 chạy suốt trệt → lầu 1 → tum.
+// Dầm ngang nhà 220 × 400 (gồm sàn) trên mỗi trục + dầm dọc tường biên 200 × 350 + dầm viền lỗ thang;
+// sàn lầu 1 / sàn tum có dầm conson + dầm biên đỡ ban công / sân thượng trước; tum thêm cột ở tường trước tum
+// (đứng trên dầm đỡ z 1.1) và dầm đỡ tường sân phơi. Dầm nhô 1 cm khỏi mặt tường để không trùng mặt (z-fighting).
+{
+  const BD = 0.4, BS = 0.35;
+  const ZC = [[-0.01, 0.29], [2.85, 3.15], [Z_ST0 - 0.3, Z_ST0], [Z_ST1, Z_ST1 + 0.3], [D - 0.29, D + 0.01]];
+  const MAIN = [[-0.005, 0.215], [2.89, 3.11], [Z_ST0 - 0.22, Z_ST0 + 0.01], [Z_ST1 - 0.01, Z_ST1 + 0.22], [D - 0.215, D + 0.005]];
+  const rc = m => frame.push(outline(m));
+  const col = (g, [z0, z1], y0, y1) => { for (const [a, b] of [[-0.01, 0.21], [W - 0.21, W + 0.01]]) rc(box(g, a, b, y0, y1, z0, z1, M.rc)); };
+  const beamX = (g, [z0, z1], y) => rc(box(g, 0.205, W - 0.205, y - BD, y - SLAB, z0, z1, M.rc));
+  const sideBeams = (g, z0, z1, y) => { for (const [a, b] of [[0.005, 0.205], [W - 0.205, W - 0.005]]) rc(box(g, a, b, y - BS, y - SLAB, z0, z1, M.rc)); };
+  const holeBeam = (g, y) => rc(box(g, X_ST - 0.22, X_ST, y - BD, y - SLAB, Z_ST0, Z_ST1, M.rc));
+  const [y1, y2] = [LEVELS[1].y, LEVELS[2].y];
+  // Cột: trệt + lầu 1 đủ 5 trục; tum: cột tường trước tum + 3 trục giữa tới mái, đầu cột mặt hậu trong lan can sân phơi
+  for (const z of ZC) { col(levels[0].s, z, -0.45, y1); col(levels[1].s, z, y1, y2); }
+  for (const z of [[0.94, 1.26], ZC[1], ZC[2], ZC[3]]) col(levels[2].s, z, y2, ROOF_Y);
+  col(levels[2].s, ZC[4], y2, y2 + 1.05);
+  // Dầm sàn lầu 1 và sàn tum
+  for (const i of [1, 2]) {
+    const g = levels[i].s, y = LEVELS[i].y;
+    for (const z of MAIN) beamX(g, z, y);
+    beamX(g, [-1.2, -1.0], y);                                           // dầm biên ban công / sân thượng trước
+    sideBeams(g, -1.2, D, y);                                            // dầm dọc + conson 1.2 m ra ban công
+    holeBeam(g, y);
+  }
+  for (const z of [[0.99, 1.21], [Z_MID1 - 0.11, Z_MID1 + 0.11]]) beamX(levels[2].s, z, y2);   // đỡ tường trước tum + tường sân phơi
+  // Dầm mái tum
+  for (const z of [[0.99, 1.21], MAIN[1], MAIN[2], MAIN[3], [Z_MID1 - 0.11, Z_MID1 + 0.06]]) beamX(roof, z, ROOF_Y);
+  sideBeams(roof, 1.0, Z_MID1 + 0.05, ROOF_Y);
+  holeBeam(roof, ROOF_Y);
+}
+
 // ================== SÂN TRƯỚC, ĐƯỜNG, CỔNG, Ô TÔ ==================
 {
   const g = site, yy = -0.3;
@@ -967,7 +1006,17 @@ for (const lv of levels) {
 }
 
 // ================== TƯƠNG TÁC ==================
-const state = { level: 'all', section: true, neighbors: false, labels: false, furniture: true };
+const state = { level: 'all', section: true, neighbors: false, labels: false, furniture: true, frame: false };
+// Các ô "Hiển thị" (id checkbox → khoá trong state): lưu vào localStorage, lần sau mở lại giữ nguyên
+const TOGGLES = { tSection: 'section', tNeighbors: 'neighbors', tLabels: 'labels', tFurniture: 'furniture', tFrame: 'frame' };
+const DISPLAY_KEY = 'nha-ong-5x15:hien-thi';
+try {
+  const saved = JSON.parse(localStorage.getItem(DISPLAY_KEY)) ?? {};
+  for (const key of Object.values(TOGGLES)) if (typeof saved[key] === 'boolean') state[key] = saved[key];
+} catch { /* dữ liệu lưu hỏng hoặc trình duyệt chặn localStorage: dùng mặc định */ }
+const saveDisplay = () => {
+  try { localStorage.setItem(DISPLAY_KEY, JSON.stringify(Object.fromEntries(Object.values(TOGGLES).map(k => [k, state[k]])))); } catch { /* không lưu được thì thôi */ }
+};
 
 // Khi xem riêng 1 tầng: cắt ngang ở cao độ 1,5 m như bản vẽ mặt bằng
 const planCut = new THREE.Plane(V(0, -1, 0), 0);
@@ -978,6 +1027,7 @@ function applyState() {
   if (state.level === 'all') renderer.clippingPlanes = [];
   else { planCut.constant = levels[state.level].y + 1.5; renderer.clippingPlanes = [planCut]; }
   sectionHidden.forEach(m => { m.visible = !state.section; });
+  frame.forEach(m => { m.visible = state.frame; });
   neighborL.visible = neighborR.visible = state.neighbors && !state.section;
   for (const l of labels) {
     const show = state.level === 'all'
@@ -987,7 +1037,8 @@ function applyState() {
   }
   if (walk.on) buildSurfaces();
   document.querySelectorAll('#levelBtns button').forEach(b => b.classList.toggle('on', b.dataset.level === String(state.level)));
-  document.getElementById('tSection').checked = state.section;
+  for (const [id, key] of Object.entries(TOGGLES)) document.getElementById(id).checked = state[key];
+  if (!walk.on) saveDisplay();                                  // lúc đi bộ tạm tắt "bỏ tường bên", không lưu trạng thái tạm đó
 }
 
 const focusY = () => state.level === 'all' ? 4.8 : levels[state.level].y + 0.8;
@@ -1011,8 +1062,7 @@ document.querySelectorAll('#levelBtns button').forEach(b => b.onclick = () => {
   flyTo(VIEWS.persp());
 });
 document.querySelectorAll('#viewBtns button').forEach(b => b.onclick = () => { stopWalk(false); flyTo(VIEWS[b.dataset.view]()); });
-const bind = (id, key) => { document.getElementById(id).onchange = e => { state[key] = e.target.checked; applyState(); }; };
-bind('tSection', 'section'); bind('tNeighbors', 'neighbors'); bind('tLabels', 'labels'); bind('tFurniture', 'furniture');
+for (const [id, key] of Object.entries(TOGGLES)) document.getElementById(id).onchange = e => { state[key] = e.target.checked; applyState(); };
 document.querySelectorAll('#dragBtns button').forEach(b => b.onclick = () => {
   const pan = b.dataset.drag === 'pan';
   controls.mouseButtons.LEFT = pan ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;

@@ -72,8 +72,18 @@ This repo holds the design for a Vietnamese tube house (nhà ống) 5 × 15 m. I
     - **Khu giặt** x 0.2–2.02, y 7.0–10.35, **open with no walls** (user, 2026-11-13): washer + dryer stack, sink counter, upper cabinets, basket. It opens onto the tum hall and the passage behind the stair, which leads to the sân phơi door x 3.9–4.7.
   - Upper slabs have `STAIR_HOLE` only. A rail runs on the corridor side of the hole (Lầu 1: the well part; Tum: from the hole's front edge); the front edge is the front rooms' wall, and a wall runs behind the stair on every floor.
   - **Skylight above the stair** (user, 2026-11-13): the roof slab has `STAIR_HOLE`, and `skylight()` in MÁI covers it with glass and a metal frame, so the stair hole is the house's light shaft. The water tank is at x 0.6–2.4, y 5.6–6.4 on the roof.
+  - **RC frame** (user, 2026-11-13; section `KẾT CẤU BTCT`, material `M.rc`):
+    - Columns 220×300 sit in both party walls (1 cm proud) on 5 axes: facade, y 3.0, front and back edges of the stair hole, back facade. They run trệt → lầu 1. On Tum the 3 middle axes plus the tum front-wall corners (y 1.1, standing on a beam) run up to the roof; the back-facade columns stop inside the sân phơi parapet.
+    - Under the Lầu 1 and Tum slabs: crosswise beams 220×400 on every axis, side beams 200×350 along both party walls (cantilevered to the balcony edge, with an edge beam at y -1.2), and an edge beam along the left edge of the stair hole. Tum adds beams under the tum front wall (y 1.1) and the sân phơi wall (y 11.4). The roof has the same set over y 1.0–11.45.
+    - Each column segment belongs to the `s` group of the floor it stands on, and each beam to the slab above it, so the per-level views stay right. Beams stand 1 cm proud of coincident wall faces to avoid z-fighting.
+    - Toggle **"Cột, dầm BTCT"** (`#tFrame` ↔ `state.frame`, **default unticked/hidden**, user 2026-11-13): every column/beam mesh is collected in `frame` and shown/hidden in `applyState`. New structural members must go through `rc()` in KẾT CẤU BTCT so the toggle covers them.
+  - **No door leaves on rooms** (user, 2026-11-13): bedroom and phòng thờ openings are `kind: 'open'`. Door leaves remain only on the WCs, the back emergency exit and the sân phơi door.
   - Visual features: procedural textures, dark edge outlines, the section toggle, walk mode.
-  - Default toggles (user, 2026-11-13): "Bỏ 2 tường bên" and "Nội thất" ticked; "Nhà hàng xóm 2 bên" and "Tên phòng" unticked.
+  - Display toggles (user, 2026-11-13): defaults are "Bỏ 2 tường bên" + "Nội thất" ticked; "Nhà hàng xóm 2 bên", "Tên phòng" and "Cột, dầm BTCT" unticked.
+    - The user's choices persist in `localStorage['nha-ong-5x15:hien-thi']`, a JSON object of the 5 booleans.
+    - The `TOGGLES` map (checkbox id → `state` key) drives loading, the `onchange` bindings, the checkbox sync and saving in `applyState`.
+    - Saving is skipped while walking, because walk mode temporarily forces `section` off.
+    - To add a display toggle: add the checkbox, a `state` default and a `TOGGLES` entry.
 
 ## Architecture & Data Flow
 
