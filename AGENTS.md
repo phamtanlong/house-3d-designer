@@ -28,9 +28,14 @@ This repo holds the design for a Vietnamese tube house (nhà ống) 5 × 15 m. I
 - Everything drawn before these rules is superseded: Lầu 1 PA1–PA5 still have the stair on the left or crosswise. Trệt has been redrawn under the rules (2026-11-13); `index.html` got the new stair the same day (see 3D below).
 - How the rules are drawn (Trệt): right band x 3800–4800 (clear 1000) = stair + corridor, corridor partition axis x 3750; rooms in the left band x 200–3700 (3.5 m). The stair sits inside the corridor band and blocks it, so the stair end that faces the house interior must border an open common room (khách/ăn) that runs ≥ 900 past the stair end; otherwise nobody can get from the left band into the corridor. Enclosed rooms beside a stair need their door before the stair foot.
 - **Stair shape** (user, 2026-11-13, given for the 3D; same for every floor): from the floor, 4 risers crosswise → 1 diagonal winder in the corner → 11 risers lengthwise → 1 diagonal winder → 4 risers crosswise → next floor. 21 risers (trệt 3.6 m → 171 mm, lầu 3.4 m → 162 mm), going 260, flight width 1.0 m (user's choice). The long flight is against the right wall and both short flights point into the house, so the stair is 1.78 × 4.6 m (x 3020–4800). Each corner square is split along its diagonal: the first half is the tread of riser 4 (16), the second half is the diagonal step.
-- **Stair position** (user, 2026-11-13, latest): the wall behind the stair is exactly 1 m from PN/WC at the back (`Z_ST1 = Z_MID1 - 0.05 - 1.0 - 0.1`), so the stair is at y 5650–10250 and there is a 1 m passage behind it on every floor. This replaced the earlier "stair 1 m behind the sofa" rule; the trệt living set was re-centred between the main door and the stair foot instead.
+- **Stair position** (user, 2026-11-13): stair at y 5650–10250 (`Z_ST1 = Z_MID1 - 0.05 - 1.0 - 0.1`). On Tum the 1 m passage behind the stair to the sân phơi remains; on Trệt and Lầu 1 the back bedroom now sits right behind the stair (see Back zone).
 - **No separate lightwell** (user, 2026-11-13): the left lightwell (x 0.2–1.2) was removed from every floor and from the roof. The only lightwell is the glass skylight over the stair hole.
-- **WC exception** (user, 2026-11-13, answering the 3D stair question): the WC goes **lengthwise ("để dọc") at the back, beside the back bedroom**, and the bedroom shrinks; khách and bếp are connected (open); the dining table runs along the length. The user wrote "tầng 1", but kitchen and living exist only on Trệt, so it was applied to Trệt; Lầu 1's WC was stacked above it for the plumbing.
+- **Back zone, Trệt + Lầu 1** (user, 2026-11-13, latest; replaces the "WC dọc" exception), built by `backBedroom(lv, name, blanket, exit)`:
+  - The back bedroom is on the stair side, pushed right against the stair's back wall: x 1.3–4.8, y 10.35–13.7, 11.7 m². That wall gets high glass strips. The bedroom has no direct window.
+  - On the other side, a 1 m corridor along the left wall (x 0.2–1.2, = stair width) runs to the back. The bedroom door x 1.2–1.3 opens off it.
+  - The last 1 m before the back facade (y 13.8–14.8, behind `Z_BK`) holds a **crosswise WC** behind the bedroom (x 2.3–4.8, 2.5 × 1.0 m: lavabo – shower with high window – WC against the right wall). The WCs are stacked.
+  - Left of the WC (x 0.2–2.2): on Trệt, a **sân rửa chân** (wet tile, tap, floor drain) with an **emergency exit door** x 0.4–1.2 in the back facade. On Lầu 1 it is the end of the corridor, with back windows.
+  - On Trệt the kitchen ends 1 m before the bedroom wall so the back corridor can be entered. The dining table blocks the stair-side corridor x 2.02–3.02 (user's choice), so the way back is through the aisle between kitchen and dining chairs.
 
 ### Current status
 - **Next:** user feedback on the new Trệt PA1–PA7, then redraw Lầu 1 under the layout rules (stair hole must match the chosen Trệt stair), then Tum. No Lầu 2.
@@ -55,16 +60,16 @@ This repo holds the design for a Vietnamese tube house (nhà ống) 5 × 15 m. I
   - Trệt: khách y 0.2–5.65 (25 m²) is open to bếp + ăn.
     - The sofa/TV/rug set is centred between the door and the stair (sofa y 1.7–4.1).
     - A tủ chén sits under the long flight of the stair (x 4.25–4.8, where the underside is > 1 m). The dining table runs along the length right beside it (x 2.4–3.2, y `Z_ST0`+1.3…+2.9), with 2 chairs inside the stair well.
-    - Opposite, the kitchen runs along the left wall: fridge, then counter + upper cabinets ending at y 10.35, 1 m before PN1/WC.
-    - "Sảnh sau" is the 1 m passage behind the stair, leading to PN1 x 0.2–3.55 + WC dọc x 3.65–4.8 (`backBedroom()`).
+    - Opposite, the kitchen runs along the left wall: fridge, then counter + upper cabinets ending at y 9.35, 1 m before the bedroom wall (the entry to the back corridor).
+    - Behind the stair: PN1 + back corridor + WC ngang + sân rửa chân + exit door (Back zone above).
   - Lầu 1 (user, 2026-11-13), from the front:
-    - **Phòng đọc sách** is full width (y 0.2–2.6, 11 m²) facing the balcony. The facade has a window x 0.35–3.25 (sill 0.75) above a 2.9 m desk with 3 chairs looking out, plus a glass door x 3.45–4.5 to the balcony.
-    - Then **PN2** x 1.3–4.8, y 2.7–5.55 (10 m²). It has no window; it gets light through high glass strips (y 1.9–2.5 m) in its front wall (from the reading room) and in its back wall (from the stair skylight). Its door x 1.2–1.3 opens off a 1 m passage along the left wall (x 0.2–1.2) that links the reading room to the middle.
-    - Then the stair. Left of the corridor x 2.02–3.02 is "Sinh hoạt · tủ sách" (x 0.2–2.02, y 5.65–10.35): bookshelf, sofa, coffee table, lamp.
-    - The 1 m passage behind the stair leads to PN3 + WC dọc (same `backBedroom()`, stacked above Trệt).
+    - **Phòng đọc sách** is full width (y 0.2–2.1, 8.7 m²) facing the balcony. The facade has a window x 0.35–3.25 (sill 0.75) above a 2.9 m desk with 3 chairs looking out, plus a glass door x 3.45–4.5 to the balcony.
+    - Then **PN2** x 1.3–4.8, y 2.2–5.55 (11.7 m²; user asked for a bigger PN2 and a smaller reading room: the dividing wall axis is `zr = 2.15` in the Lầu 1 block). It has no window; it gets light through high glass strips (y 1.9–2.5 m) in its front wall (from the reading room) and in its back wall (from the stair skylight). Its door x 1.2–1.3 opens off a 1 m passage along the left wall (x 0.2–1.2) that links the reading room to the middle.
+    - Then the stair. Left of the corridor x 2.02–3.02 is "Sinh hoạt · tủ sách" (x 0.2–2.02, y 5.65–10.35). User, 2026-11-13: no sofa or coffee table. Only a 1.5 m bookshelf against the left wall, centred in the zone (`zm`), with the floor lamp beside its front end.
+    - Behind the stair: PN3 + back corridor + WC ngang (Back zone above, stacked over Trệt). The zone behind the bookshelf is left clear for the way into the back corridor.
   - Tum:
     - Phòng thờ y 1.2–5.55 (20 m²); its back wall is the stair hole's front edge, and its door x 0.35–1.15 (left of the altar) opens into the hall left of the stair.
-    - Phòng giặt x 0.2–1.92, y 7.05–10.25 (washer + dryer stack, sink counter, upper cabinets). Its door x 0.5–1.3 opens from the passage behind the stair, which also leads to the sân phơi door x 3.9–4.7.
+    - **Khu giặt** x 0.2–2.02, y 7.0–10.35, **open with no walls** (user, 2026-11-13): washer + dryer stack, sink counter, upper cabinets, basket. It opens onto the tum hall and the passage behind the stair, which leads to the sân phơi door x 3.9–4.7.
   - Upper slabs have `STAIR_HOLE` only. A rail runs on the corridor side of the hole (Lầu 1: the well part; Tum: from the hole's front edge); the front edge is the front rooms' wall, and a wall runs behind the stair on every floor.
   - **Skylight above the stair** (user, 2026-11-13): the roof slab has `STAIR_HOLE`, and `skylight()` in MÁI covers it with glass and a metal frame, so the stair hole is the house's light shaft. The water tank is at x 0.6–2.4, y 5.6–6.4 on the roof.
   - Visual features: procedural textures, dark edge outlines, the section toggle, walk mode.
