@@ -99,7 +99,7 @@
   <div class="note">
     Diện tích là thông thủy (lọt lòng). Tường bao 200, tường ngăn 100.<br>
     Cao tầng: trệt 3,6 m · lầu 3,4 m · tum 3,0 m.<br>
-    Hai bên xây sát vách nên lấy sáng bằng mặt tiền, mặt hậu và <b>giếng trời</b> giữa nhà (có kính lấy sáng trên mái tum).<br>
+    Hai bên xây sát vách nên lấy sáng bằng mặt tiền, mặt hậu và <b>giếng trời trên cầu thang</b> (kính trên mái tum, lỗ thang thông suốt các tầng).<br>
     Các WC xếp chồng thẳng đứng để gom ống cấp/thoát nước.
   </div>
 </div>
@@ -142,18 +142,17 @@ const LEVELS = [
 ];
 const ROOF_Y = 10.0;
 // Lưới trục chung, xếp chồng qua các tầng
-const Z_HALL = 4.0;            // tường sau phòng trước
 const Z_MID1 = 11.4;           // tường trước phòng sau
-const X_WELL = 1.2;            // mép phải giếng trời
 // Cầu thang sát tường phải: 4 bậc ngang – bậc chéo – 11 bậc dọc – bậc chéo – 4 bậc ngang
 const ST_W = 1.0, ST_G = 0.26;                           // bề rộng vế, bề sâu mặt bậc
 const X_LF = W - EXT - ST_W;                             // 3.8: mép trái vế dọc
 const X_ST = X_LF - 3 * ST_G;                            // 3.02: mép trái cầu thang (bậc đầu / bậc cuối)
 const X_COR = X_ST - ST_W;                               // hành lang x 2.02 → 3.02, rộng bằng vế thang
-const Z_ST0 = 4.6, Z_ST1 = Z_ST0 + 2 * ST_W + 10 * ST_G; // cầu thang z 4.6 → 9.2: cách sofa phòng khách (z 1.2 → 3.6) 1 m
+// Cầu thang lùi về sau: tường sau cầu thang cách phòng ngủ / WC phía sau đúng 1 m (lối đi sau cầu thang)
+const Z_ST1 = Z_MID1 - 0.05 - 1.0 - 0.1, Z_ST0 = Z_ST1 - 2 * ST_W - 10 * ST_G;   // cầu thang z 5.65 → 10.25
+const Z_HALL = Z_ST0 - 0.05;   // trục tường sau các phòng phía trước = sát mép đầu cầu thang (không còn sảnh trống)
 const X_WC = 3.6;              // trục vách phòng ngủ sau | WC dọc sát tường phải
 const STAIR_HOLE = [X_ST, W - EXT, Z_ST0, Z_ST1];
-const WELL_HOLE = [EXT, X_WELL, 8.45, 11.35];
 
 // ================== RENDERER ==================
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });   // depth log: đỡ z-fighting giữa các mặt sát nhau khi nhìn xa
@@ -696,17 +695,6 @@ function balcony(lv) {
   box(s, 0, W, y - SLAB - 0.15, y + 0.02, -1.26, -1.2, M.accent);        // viền mặt tiền
 }
 
-// Tường mặt tiền / mặt hậu + phòng ngủ phía trước & phía sau của lầu 1
-function frontBedroom(lv, name, blanket) {
-  const { s, f, y, wh } = lv;
-  wall(s, 'x', EXT, W - EXT, 0, EXT, y, wh, [{ from: 0.7, to: 4.3, top: 2.7, kind: 'glassdoor', panels: 3 }], M.wallExt);
-  room(lv, name, EXT, W - EXT, EXT, Z_HALL - 0.05, M.woodFloor);
-  bed(f, EXT, 2.3, 1.1, 2.9, y, 'x0', blanket);
-  box(f, EXT, 0.65, y, y + 0.45, 0.55, 1.0, M.woodDark);
-  box(f, EXT, 0.65, y, y + 0.45, 3.0, 3.45, M.woodDark);
-  box(f, 4.2, W - EXT, y, y + 2.3, 0.9, 2.9, M.woodLight);              // tủ áo
-}
-
 // Cuối nhà: phòng ngủ (x 0.2 → 3.55) + WC dọc sát tường phải, xếp chồng ở trệt và lầu 1
 function backBedroom(lv, name, blanket) {
   const { s, f, y, wh } = lv;
@@ -742,87 +730,96 @@ function backBedroom(lv, name, blanket) {
   // Khách – bếp + ăn thông nhau, không vách ngăn
   room(lv, 'Phòng khách', EXT, W - EXT, EXT, Z_ST0, M.tile);
   room(lv, 'Cầu thang', X_ST, W - EXT, Z_ST0, Z_ST1, M.tile, { area: false, ly: 2.6 });
-  room(lv, 'Bếp + ăn', EXT, X_ST, Z_ST0, 8.45, M.tile);
-  room(lv, 'Sảnh sau', X_WELL, X_ST, 8.45, Z_ST1 + 0.1, M.tile, { label: false });
-  room(lv, 'Sảnh sau', X_WELL, W - EXT, Z_ST1 + 0.1, Z_MID1 - 0.05, M.tile);
-  room(lv, 'Giếng trời', EXT, X_WELL, 8.45, 11.35, null, { label: false });
+  room(lv, 'Bếp + ăn', EXT, X_ST, Z_ST0, Z_ST1 + 0.1, M.tile);
+  room(lv, 'Sảnh sau', EXT, W - EXT, Z_ST1 + 0.1, Z_MID1 - 0.05, M.tile);
 
-  // Phòng khách: sofa cách cửa chính (mặt trong tường mặt tiền) 1 m
-  box(f, 1.3, 4.0, y, y + 0.025, 1.3, 3.5, M.fabric2, false);                  // thảm
-  sofa(f, EXT, 1.1, EXT + 1.0, 3.6, y, 'x0');
-  table(f, 1.5, 2.3, 1.9, 2.9, y, 0.4, M.woodDark);
-  box(f, 4.35, W - EXT, y, y + 0.5, 1.4, 3.4, M.woodDark);
-  box(f, 4.72, 4.78, y + 0.95, y + 1.75, 1.7, 3.1, M.black);
+  // Phòng khách: bộ sofa – TV đặt giữa khoảng từ cửa chính tới chân cầu thang
+  box(f, 1.3, 4.0, y, y + 0.025, 1.8, 4.0, M.fabric2, false);                  // thảm
+  sofa(f, EXT, 1.1, 1.7, 4.1, y, 'x0');
+  table(f, 1.5, 2.3, 2.4, 3.4, y, 0.4, M.woodDark);
+  box(f, 4.35, W - EXT, y, y + 0.5, 1.9, 3.9, M.woodDark);
+  box(f, 4.72, 4.78, y + 0.95, y + 1.75, 2.2, 3.6, M.black);
   box(f, EXT, 0.6, y, y + 1.0, 0.35, 1.0, M.woodLight);                 // tủ giày
   plant(f, 4.5, 0.55, y, 1.2);
   // Tủ chén trong gầm vế dọc cầu thang (sát tường phải, chỗ gầm thang cao > 1 m), mở về phía bàn ăn
   box(f, 4.25, W - EXT, y, y + 0.85, Z_ST0 + ST_W + 0.6, Z_ST1 - ST_W - 0.05, M.woodDark);
   box(f, 4.25, W - EXT, y + 0.85, y + 0.88, Z_ST0 + ST_W + 0.6, Z_ST1 - ST_W - 0.05, M.stone);
   // Bàn ăn dọc nhà ngay cạnh cầu thang, 2 ghế phía trong giếng thang
-  table(f, 2.4, 3.2, 5.9, 7.5, y);
-  for (const z of [6.3, 7.1]) { chair(f, 2.1, z, y, 'x+'); chair(f, 3.5, z, y, 'x-'); }
-  // Bếp chạy dọc tường trái, đối diện bàn ăn: tủ lạnh – chậu rửa – bếp từ, tủ trên
-  box(f, EXT, 0.9, y, y + 1.85, Z_ST0 + 0.05, Z_ST0 + 0.75, M.steel);  // tủ lạnh
-  box(f, EXT, 0.78, y, y + 0.82, Z_ST0 + 0.8, 8.35, M.woodLight);
-  box(f, EXT, 0.81, y + 0.82, y + 0.86, Z_ST0 + 0.8, 8.35, M.stone);
-  box(f, 0.3, 0.65, y + 0.86, y + 0.88, 5.9, 6.4, M.steel);              // chậu rửa
-  box(f, 0.3, 0.65, y + 0.86, y + 0.88, 7.3, 7.85, M.black);             // bếp từ
-  box(f, EXT, 0.55, y + 1.5, y + 2.2, Z_ST0 + 0.8, 8.35, M.woodLight);   // tủ trên
-  // Chân giếng trời: sỏi + cây
-  box(f, EXT + 0.02, X_WELL - 0.03, y, y + 0.08, 8.5, 11.3, M.pebble);
-  cyl(f, 0.05, 2.4, 0.7, y + 1.2, 9.9, M.trunk);
-  sphere(f, 0.45, 0.7, y + 2.5, 9.9, M.plant, 1.2);
-  plant(f, 0.65, 8.85, y + 0.08, 0.8);
-  plant(f, 0.65, 10.95, y + 0.08, 0.8);
+  table(f, 2.4, 3.2, Z_ST0 + 1.3, Z_ST0 + 2.9, y);
+  for (const z of [Z_ST0 + 1.7, Z_ST0 + 2.5]) { chair(f, 2.1, z, y, 'x+'); chair(f, 3.5, z, y, 'x-'); }
+  // Bếp chạy dọc tường trái, đối diện bàn ăn, kết thúc cách phòng ngủ / WC phía sau 1 m
+  const ke = Z_ST1 + 0.1, ks = ke - 2.95;                                 // tủ bếp z ks → ke
+  box(f, EXT, 0.9, y, y + 1.85, ks - 0.75, ks - 0.05, M.steel);          // tủ lạnh
+  box(f, EXT, 0.78, y, y + 0.82, ks, ke, M.woodLight);
+  box(f, EXT, 0.81, y + 0.82, y + 0.86, ks, ke, M.stone);
+  box(f, 0.3, 0.65, y + 0.86, y + 0.88, ks + 0.6, ks + 1.1, M.steel);    // chậu rửa
+  box(f, 0.3, 0.65, y + 0.86, y + 0.88, ke - 0.95, ke - 0.4, M.black);   // bếp từ
+  box(f, EXT, 0.55, y + 1.5, y + 2.2, ks, ke, M.woodLight);              // tủ trên
 }
 
 // ================== LẦU 1 ==================
 {
   const lv = levels[1], { s, f, y, wh } = lv;
-  slab(s, 0, W, -1.2, D, y, [STAIR_HOLE, WELL_HOLE]);
+  slab(s, 0, W, -1.2, D, y, [STAIR_HOLE]);
   sideWalls(lv, 0, D, wh);
   balcony(lv);
-  frontBedroom(lv, 'Phòng ngủ 2', M.blanket[1]);
+  // Từ trước ra sau: phòng đọc rộng hết nhà nhìn ra ban công → phòng ngủ 2 (lối đi 1 m bên trái) → cầu thang
+  const zr = 2.65, xp = EXT + ST_W;                                       // trục tường phòng đọc | PN2; lối đi x 0.2 → 1.2
+  wall(s, 'x', EXT, W - EXT, 0, EXT, y, wh, [
+    { from: 0.35, to: 3.25, bottom: 0.75, top: 2.7, kind: 'window', panels: 3 },
+    { from: 3.45, to: 4.5, top: 2.7, kind: 'glassdoor', panels: 2 },
+  ], M.wallExt);
+  wall(s, 'x', xp, W - EXT, zr - 0.05, zr + 0.05, y, wh, [{ from: 1.6, to: 4.4, bottom: 1.9, top: 2.5, kind: 'window', panels: 3 }]);   // ô kính cao lấy sáng từ phòng đọc
+  wall(s, 'z', zr + 0.05, Z_HALL + 0.05, xp, xp + 0.1, y, wh, [{ from: 2.8, to: 3.55, top: 2.1, kind: 'door', swing: 1 }]);
+  wall(s, 'x', xp + 0.1, W - EXT, Z_HALL - 0.05, Z_HALL + 0.05, y, wh, [{ from: 3.2, to: 4.6, bottom: 1.9, top: 2.5, kind: 'window', panels: 2 }]);   // tường sau PN2 = mép trước lỗ thang, ô kính cao nhận sáng giếng trời cầu thang
   backBedroom(lv, 'Phòng ngủ 3', M.blanket[2]);
-  wall(s, 'x', EXT, W - EXT, Z_HALL - 0.05, Z_HALL + 0.05, y, wh, [{ from: X_COR + 0.08, to: X_ST - 0.12, top: 2.1, kind: 'door', swing: -1 }]);
   stairs(s, y, lv.h);
   wall(s, 'x', X_ST, W - EXT, Z_ST1, Z_ST1 + 0.1, y, wh);                     // sau cầu thang
-  rail(s, 'x', X_ST, W - EXT, Z_ST0 - 0.03, y);                                 // lan can mép lỗ thang
   rail(s, 'z', Z_ST0 + ST_W, Z_ST1 - ST_W, X_ST + 0.03, y);
-  // Phòng đọc sách: góc trái giữa nhà, mở thẳng ra hành lang (không vách); chỉ giữ kính chắn giếng trời
-  glassWall(s, 'x', EXT, X_WELL, 8.37, 8.43, y, wh);
-  glassWall(s, 'z', 8.45, Z_MID1 - 0.05, X_WELL - 0.03, X_WELL + 0.03, y, wh);
 
   room(lv, 'Ban công', 0.1, W - 0.1, -1.1, 0, M.tileOut);
-  room(lv, 'Phòng đọc sách', EXT, X_COR, Z_HALL + 0.05, 8.37, M.woodFloor);
-  room(lv, 'Sảnh', X_COR, W - EXT, Z_HALL + 0.05, Z_ST0, M.tile, { label: false });
+  room(lv, 'Phòng đọc sách', EXT, W - EXT, EXT, zr - 0.05, M.woodFloor);
+  room(lv, 'Phòng ngủ 2', xp + 0.1, W - EXT, zr + 0.05, Z_HALL - 0.05, M.woodFloor);
+  room(lv, 'Hành lang', EXT, xp, zr - 0.05, Z_ST0, M.woodFloor, { label: false });
+  room(lv, 'Sinh hoạt · tủ sách', EXT, X_COR, Z_ST0, Z_ST1 + 0.1, M.woodFloor);
   room(lv, 'Hành lang', X_COR, X_ST, Z_ST0, Z_ST1 + 0.1, M.tile, { label: false });
-  room(lv, 'Hành lang', X_WELL + 0.03, X_COR, 8.37, Z_ST1 + 0.1, M.tile, { label: false });
-  room(lv, 'Sảnh', X_WELL + 0.03, W - EXT, Z_ST1 + 0.1, Z_MID1 - 0.05, M.tile, { label: false });
-  room(lv, 'Giếng trời', EXT, X_WELL, 8.45, 11.35, null, { area: false, ly: 2.4 });
+  room(lv, 'Sảnh', EXT, W - EXT, Z_ST1 + 0.1, Z_MID1 - 0.05, M.tile, { label: false });
 
-  // Bàn dài 3 m áp tường trái cho 3 người, thêm 1 cặp chân giữa; kệ sách ở đầu bàn sát tường phòng ngủ 2
-  table(f, EXT, 0.85, 5.1, 8.1, y);
-  for (const x of [EXT, 0.8]) box(f, x, x + 0.05, y, y + 0.71, 6.575, 6.625, M.wood);
-  for (const z of [5.6, 6.6, 7.6]) chair(f, 1.1, z, y, 'x-');
-  shelf(f, EXT, 0.53, 4.1, 5.0, y, 2.2, 5, 'books');
+  // Phòng đọc: bàn dài 2,9 m áp mặt tiền dưới ô kính, 3 ghế nhìn ra ban công
+  table(f, 0.3, 3.2, EXT + 0.05, EXT + 0.65, y);
+  for (const z of [EXT + 0.05, EXT + 0.6]) box(f, 1.725, 1.775, y, y + 0.71, z, z + 0.05, M.wood);
+  for (const x of [0.8, 1.75, 2.7]) chair(f, x, 1.1, y, 'z-');
+  plant(f, 4.45, 2.25, y, 1.0);
+  // PN2: giường đầu áp tường phải, tủ áo áp vách lối đi
+  bed(f, 2.8, W - EXT, 3.3, 4.9, y, 'x1', M.blanket[1]);
+  box(f, 4.35, W - EXT, y, y + 0.45, 2.8, 3.25, M.woodDark);
+  box(f, 4.35, W - EXT, y, y + 0.45, 4.95, 5.4, M.woodDark);
+  box(f, xp + 0.1, xp + 0.7, y, y + 2.3, 3.75, Z_HALL - 0.1, M.woodLight);   // tủ áo
+  // Giữa nhà (cạnh hành lang cầu thang): tủ sách + góc nghỉ
+  shelf(f, EXT, 0.53, Z_ST0 + 0.25, Z_ST0 + 2.25, y, 2.2, 5, 'books');
+  sofa(f, EXT, 0.95, Z_ST0 + 2.65, Z_ST0 + 4.25, y, 'x0');
+  table(f, 1.2, 1.65, Z_ST0 + 3.2, Z_ST0 + 3.7, y, 0.45, M.woodDark);
+  cyl(f, 0.015, 1.5, 1.6, y + 0.75, Z_ST0 + 2.5, M.metal);
+  sphere(f, 0.14, 1.6, y + 1.55, Z_ST0 + 2.5, M.linen);
 }
 
 // ================== TUM ==================
 {
   const lv = levels[2], { s, f, y, wh } = lv;
-  slab(s, 0, W, -1.2, D, y, [STAIR_HOLE, WELL_HOLE]);
+  slab(s, 0, W, -1.2, D, y, [STAIR_HOLE]);
   box(s, 0, W, y - SLAB - 0.15, y + 0.02, -1.26, -1.2, M.accent);
   const side = (z0, z1, h) => sideWalls(lv, z0, z1, h);
   side(-1.2, 1.0, 1.0); side(1.0, Z_MID1 + 0.05, wh); side(Z_MID1 + 0.05, D, 1.1);
   wall(s, 'x', EXT, W - EXT, -1.2, -1.0, y, 1.0, [], M.wallExt);                   // lan can sân thượng trước
   wall(s, 'x', EXT, W - EXT, 1.0, 1.2, y, wh, [{ from: 1.3, to: 3.7, top: 2.4, kind: 'glassdoor', panels: 4 }], M.wallExt);
-  wall(s, 'x', EXT, W - EXT, Z_HALL - 0.05, Z_HALL + 0.05, y, wh, [{ from: 0.35, to: 1.15, top: 2.1, kind: 'door', swing: -1 }]);   // cửa bên trái bàn thờ
-  rail(s, 'x', X_ST, W - EXT, Z_ST0 - 0.03, y);                                 // lan can quanh lỗ thang
+  wall(s, 'x', EXT, W - EXT, Z_HALL - 0.05, Z_HALL + 0.05, y, wh, [{ from: 0.35, to: 1.15, top: 2.1, kind: 'door', swing: -1 }]);   // cửa bên trái bàn thờ; tường = mép trước lỗ thang
   rail(s, 'z', Z_ST0, Z_ST1 - ST_W, X_ST + 0.03, y);
-  wall(s, 'x', X_WELL, W - EXT, Z_ST1, Z_ST1 + 0.1, y, wh, [{ from: X_COR + 0.08, to: X_ST - 0.12, top: 2.1, kind: 'door', swing: 1 }]);
-  glassWall(s, 'x', EXT, X_WELL, 8.37, 8.43, y, wh);
-  glassWall(s, 'z', 8.45, Z_MID1 - 0.05, X_WELL - 0.03, X_WELL + 0.03, y, wh);
+  // Phòng giặt bên trái hành lang, cửa ra lối đi sau cầu thang (gần sân phơi)
+  const zl = 7.0;                                                         // trục tường trước phòng giặt
+  wall(s, 'x', EXT, X_COR, zl - 0.05, zl + 0.05, y, wh);
+  wall(s, 'z', zl + 0.05, Z_ST1, X_COR - 0.1, X_COR, y, wh);
+  wall(s, 'x', EXT, X_COR, Z_ST1, Z_ST1 + 0.1, y, wh, [{ from: 0.5, to: 1.3, top: 2.1, kind: 'door', swing: -1 }]);
+  wall(s, 'x', X_ST, W - EXT, Z_ST1, Z_ST1 + 0.1, y, wh);                     // sau cầu thang
   wall(s, 'x', EXT, W - EXT, Z_MID1 - 0.05, Z_MID1 + 0.05, y, wh, [
     { from: 1.6, to: 3.2, bottom: 1.0, top: 2.0, kind: 'window' },
     { from: 3.9, to: 4.7, top: 2.1, kind: 'door', swing: 1 },
@@ -831,11 +828,10 @@ function backBedroom(lv, name, blanket) {
 
   room(lv, 'Sân thượng trước', EXT, W - EXT, -1.0, 1.0, M.tileOut, { ly: 1.2 });
   room(lv, 'Phòng thờ', EXT, W - EXT, 1.2, Z_HALL - 0.05, M.woodFloor);
-  room(lv, 'Sảnh tum', EXT, X_ST, Z_HALL + 0.05, 8.37, M.tile, { area: false });
-  room(lv, 'Sảnh tum', X_ST, W - EXT, Z_HALL + 0.05, Z_ST0, M.tile, { label: false });
-  room(lv, 'Sảnh tum', X_WELL + 0.03, X_ST, 8.37, Z_ST1, M.tile, { label: false });
-  room(lv, 'Giếng trời', EXT, X_WELL, 8.45, 11.35, null, { area: false, ly: 2.4 });
-  room(lv, 'Phòng giặt', X_WELL + 0.03, W - EXT, Z_ST1 + 0.1, Z_MID1 - 0.05, M.tileWet);
+  room(lv, 'Sảnh tum', EXT, X_ST, Z_HALL + 0.05, zl - 0.05, M.tile, { area: false });
+  room(lv, 'Sảnh tum', X_COR, X_ST, zl - 0.05, Z_ST1 + 0.1, M.tile, { label: false });
+  room(lv, 'Sảnh tum', EXT, W - EXT, Z_ST1 + 0.1, Z_MID1 - 0.05, M.tile, { label: false });
+  room(lv, 'Phòng giặt', EXT, X_COR - 0.1, zl + 0.05, Z_ST1, M.tileWet);
   room(lv, 'Sân phơi đồ', EXT, W - EXT, Z_MID1 + 0.05, D - EXT, M.tileOut);
 
   // Phòng thờ: tủ thờ + bàn thờ đặt sát tường sau, nhìn ra mặt tiền
@@ -847,17 +843,17 @@ function backBedroom(lv, name, blanket) {
   cyl(f, 0.1, 0.12, 2.5, y + 1.36, zb - 0.25, M.gold, { r2: 0.12 });              // bát hương
   for (const x of [1.95, 3.05]) cyl(f, 0.06, 0.32, x, y + 1.46, zb - 0.22, M.gold, { r2: 0.04 });
   for (const x of [2.15, 2.85]) box(f, x - 0.1, x + 0.1, y + 1.3, y + 1.6, zb - 0.12, zb - 0.08, M.woodDark);
-  box(f, 1.7, 3.3, y, y + 0.025, 2.0, 3.0, M.red, false);                         // chiếu lễ
+  box(f, 1.7, 3.3, y, y + 0.025, zb - 1.9, zb - 0.9, M.red, false);              // chiếu lễ
   plant(f, 0.6, 0.0, y, 1.0); plant(f, 4.4, 0.0, y, 1.0);
-  // Phòng giặt
-  box(f, 1.3, 1.95, y, y + 0.85, 10.7, 11.3, M.white);
-  box(f, 1.3, 1.95, y + 0.85, y + 1.7, 10.7, 11.3, M.white);
-  cyl(f, 0.2, 0.02, 1.625, y + 0.45, 10.69, M.black, { axis: 'z' });
-  cyl(f, 0.2, 0.02, 1.625, y + 1.3, 10.69, M.black, { axis: 'z' });
-  box(f, 2.0, 3.4, y, y + 0.85, 10.75, 11.3, M.woodLight);
-  box(f, 2.3, 2.9, y + 0.85, y + 0.88, 10.85, 11.2, M.steel);
-  box(f, 2.0, 3.4, y + 1.6, y + 2.2, 11.0, 11.3, M.woodLight);
-  cyl(f, 0.22, 0.45, 4.3, y + 0.225, 10.25, M.woodLight, { r2: 0.25 });           // giỏ đồ
+  // Phòng giặt: máy giặt + máy sấy chồng, tủ chậu + tủ trên áp tường trái, giỏ đồ
+  box(f, EXT + 0.05, 0.85, y, y + 0.85, zl + 0.25, zl + 0.9, M.white);
+  box(f, EXT + 0.05, 0.85, y + 0.85, y + 1.7, zl + 0.25, zl + 0.9, M.white);
+  cyl(f, 0.2, 0.02, 0.86, y + 0.45, zl + 0.575, M.black, { axis: 'x' });
+  cyl(f, 0.2, 0.02, 0.86, y + 1.3, zl + 0.575, M.black, { axis: 'x' });
+  box(f, EXT, 0.8, y, y + 0.85, zl + 1.0, zl + 2.4, M.woodLight);
+  box(f, 0.3, 0.65, y + 0.85, y + 0.88, zl + 1.4, zl + 1.9, M.steel);
+  box(f, EXT, 0.5, y + 1.6, y + 2.2, zl + 1.0, zl + 2.4, M.woodLight);
+  cyl(f, 0.22, 0.45, 1.4, y + 0.225, zl + 2.8, M.woodLight, { r2: 0.25 });          // giỏ đồ
   // Sân phơi: giàn phơi + quần áo
   let k = 0;
   for (const z of [12.3, 13.1, 13.9]) {
@@ -872,20 +868,23 @@ function backBedroom(lv, name, blanket) {
 
 // ================== MÁI ==================
 {
-  slab(roof, 0, W, 1.0, Z_MID1 + 0.05, ROOF_Y, [WELL_HOLE]);
+  slab(roof, 0, W, 1.0, Z_MID1 + 0.05, ROOF_Y, [STAIR_HOLE]);
   const p = ROOF_Y + 0.35;
   box(roof, 0, W, ROOF_Y, p, 1.0, 1.15, M.wallExt);
   box(roof, 0, W, ROOF_Y, p, Z_MID1 - 0.1, Z_MID1 + 0.05, M.wallExt);
   box(roof, 0, 0.15, ROOF_Y, p, 1.15, Z_MID1 - 0.1, M.wallExt);
   box(roof, W - 0.15, W, ROOF_Y, p, 1.15, Z_MID1 - 0.1, M.wallExt);
   box(roof, 0, W, ROOF_Y - 0.3, ROOF_Y + 0.02, 0.94, 1.0, M.accent);
-  // Kính lấy sáng giếng trời
-  box(roof, EXT - 0.05, X_WELL + 0.05, ROOF_Y, ROOF_Y + 0.25, 8.4, 11.4, M.glass);
-  for (const [a, b, c, d] of [[EXT - 0.05, X_WELL + 0.05, 8.4, 8.45], [EXT - 0.05, X_WELL + 0.05, 11.35, 11.4], [EXT - 0.05, EXT, 8.4, 11.4], [X_WELL, X_WELL + 0.05, 8.4, 11.4]])
-    box(roof, a, b, ROOF_Y + 0.25, ROOF_Y + 0.3, c, d, M.metal);
+  // Kính lấy sáng trên đầu cầu thang (lỗ thang xuyên các tầng = giếng trời của nhà)
+  const skylight = (x0, x1, z0, z1) => {
+    box(roof, x0, x1, ROOF_Y, ROOF_Y + 0.25, z0, z1, M.glass);
+    for (const [a, b, c, d] of [[x0, x1, z0, z0 + 0.05], [x0, x1, z1 - 0.05, z1], [x0, x0 + 0.05, z0, z1], [x1 - 0.05, x1, z0, z1]])
+      box(roof, a, b, ROOF_Y + 0.25, ROOF_Y + 0.3, c, d, M.metal);
+  };
+  skylight(X_ST - 0.05, W - EXT + 0.04, Z_ST0 - 0.05, Z_ST1 + 0.05);
   // Bồn nước inox
-  box(roof, 2.6, 4.4, ROOF_Y, ROOF_Y + 0.3, 6.1, 6.9, M.metal);
-  cyl(roof, 0.5, 1.8, 3.5, ROOF_Y + 0.8, 6.5, M.steel, { axis: 'x' });
+  box(roof, 0.6, 2.4, ROOF_Y, ROOF_Y + 0.3, 5.6, 6.4, M.metal);
+  cyl(roof, 0.5, 1.8, 1.5, ROOF_Y + 0.8, 6.0, M.steel, { axis: 'x' });
   // Mái che sân phơi (tấm lấy sáng polycarbonate)
   const y0 = ROOF_Y - 0.1, y1 = ROOF_Y - 0.45;
   beam(roof, V(W / 2, y0, Z_MID1 + 0.05), V(W / 2, y1, D), W, 0.03, M.poly);
@@ -1027,9 +1026,9 @@ const BODY = [0.37, 0.44, 0.55, 0.73, 1.0, 1.35, 1.7];  // cao độ các tia d�
 const walk = { on: false, placing: false, pos: V(0, 0, 0), eyeY: 0, yaw: 0, pitch: 0, vy: 0, grounded: true, keys: new Set(), saved: null, where: '' };
 const WALK_START = {            // [x, cao độ chân, z, hướng] khi bấm nút tầng lúc đang đi
   all: [3.6, -0.3, -3.4, Math.PI],
-  0: [2.5, 0, 4.0, 0],
-  1: [2.5, LEVELS[1].y, 4.3, 0],
-  2: [2.5, LEVELS[2].y, 4.3, 0],
+  0: [2.5, 0, 5.0, 0],
+  1: [2.5, LEVELS[1].y, 6.2, 0],
+  2: [2.5, LEVELS[2].y, 6.2, 0],
 };
 const surfaces = [];           // { mesh, box, furn } — các khối đang hiện, để dò sàn và bấm chọn
 const ray = new THREE.Raycaster(), DOWN = V(0, -1, 0);
