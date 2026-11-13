@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp đồ nội thất 3D</title>
+<style>
+  :root { --bg:#1e1f24; --panel:#26272e; --panel2:#2f313a; --fg:#e8e8ea; --muted:#9aa0aa; --accent:#4ea1ff; --ok:#46c48a; --warn:#f2b04c; --err:#e8645f; }
+  * { box-sizing: border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; font:13px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--fg); }
+  #app { display:flex; height:100%; }
+  canvas { display:block; }
+
+  /* --- sidebar --- */
+  #sidebar { width:240px; min-width:240px; background:var(--panel); border-right:1px solid #000; display:flex; flex-direction:column; }
+  #sidebar h3 { margin:0; padding:12px 14px 8px; font-size:13px; letter-spacing:.4px; color:var(--fg); }
+  #search { margin:0 12px 10px; padding:7px 10px; background:var(--panel2); border:1px solid #000; border-radius:6px; color:var(--fg); outline:none; }
+  #catalog { flex:1; overflow-y:auto; padding:0 10px 12px; }
+  .cat-group { margin-top:10px; }
+  .cat-group h4 { margin:4px 2px 6px; font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); }
+  .cat-item { display:flex; align-items:center; gap:8px; padding:6px 7px; border-radius:7px; cursor:pointer; user-select:none; border:1px solid transparent; }
+  .cat-item:hover { background:var(--panel2); }
+  .cat-item.active { background:#32415a; border-color:var(--accent); }
+  .cat-item .thumb { width:44px; height:44px; border-radius:6px; background:var(--panel2); flex:0 0 auto; display:flex; align-items:center; justify-content:center; color:var(--muted); overflow:hidden; }
+  .cat-item .thumb img { width:44px; height:44px; object-fit:cover; }
+  .cat-item .lbl { overflow:hidden; } .cat-item .lbl b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* --- main --- */
+  #main { flex:1; position:relative; }
+  #hint { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); background:rgba(0,0,0,.62); color:var(--fg); padding:7px 14px; border-radius:20px; font-size:12px; pointer-events:none; white-space:nowrap; }
+
+  /* --- top toolbar --- */
+  #toolbar { position:absolute; top:10px; left:12px; display:flex; gap:6px; flex-wrap:wrap; }
+  #toolbar button, #panel button, .fieldrow button { background:var(--panel2); color:var(--fg); border:1px solid #000; border-radius:6px; padding:7px 11px; cursor:pointer; font-size:12px; }
+  #toolbar button:hover, #panel button:hover, .fieldrow button:hover { background:#3a3d49; }
+  #toolbar button.on { background:var(--accent); color:#0a0a0a; border-color:var(--accent); }
+  #toolbar .sep { width:1px; background:#000; margin:2px 2px; }
+
+  /* --- transform panel --- */
+  #panel { position:absolute; top:10px; right:12px; width:250px; background:var(--panel); border:1px solid #000; border-radius:10px; padding:12px; display:none; }
+  #panel h4 { margin:0 0 8px; font-size:13px; }
+  #panel .fieldrow { display:flex; align-items:center; gap:5px; margin-bottom:6px; }
+  #panel label { width:52px; color:var(--muted); font-size:11px; }
+  #panel input[type=number], #panel select { flex:1; background:var(--panel2); border:1px solid #000; border-radius:5px; color:var(--fg); padding:5px 6px; font-size:12px; outline:none; min-width:0; }
+  #panel .btns { display:flex; gap:6px; margin-top:9px; }
+  #panel .btns button { flex:1; }
+  #panel .btns .del { background:#3a2527; color:var(--err); }
+  #panel .btns .del:hover { background:#4a2d30; }
+
+  #toast { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:var(--ok); color:#06281c; padding:8px 16px; border-radius:8px; font-weight:600; opacity:0; transition:opacity .3s; pointer-events:none; }
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.124.0/build/three.module.js",
+  "three/examples/":"https://unpkg.com/three@0.124.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <h3>Đồ nội thất</h3>
+    <input id="search" type="text" placeholder="Tìm kiếm…">
+    <div id="catalog"></div>
+  </aside>
+  <div id="main">
+    <div id="toolbar">
+      <button id="bClear" title="Xoá hết đồ">🧹 Xoá hết</button>
+      <button id="bSnap" class="on" title="Bắt dính lưới 0.05m">🧲 Lưới</button>
+      <button id="bWalls" class="on" title="Hiện/ẩn tường">🧱 Tường</button>
+      <button id="bGrid" class="on" title="Hiện/ẩn lưới sàn">▦ Sàn lưới</button>
+      <span class="sep"></span>
+      <button id="bSave" title="Lưu layout (tải file JSON)">💾 Lưu</button>
+      <button id="bLoad" title="Mở layout JSON">📂 Mở</button>
+      <input id="fileLoad" type="file" accept="application/json" style="display:none">
+    </div>
+    <div id="panel">
+      <h4 id="pTitle">Đồ vật</h4>
+      <div class="fieldrow"><label>Vị trí X</label><input id="fX" type="number" step="0.05"></div>
+      <div class="fieldrow"><label>Cao Y</label><input id="fY" type="number" step="0.05"></div>
+      <div class="fieldrow"><label>Vị trí Z</label><input id="fZ" type="number" step="0.05"></div>
+      <div class="fieldrow"><label>Xoay</label><input id="fRot" type="number" step="5"></div>
+      <div class="fieldrow"><label>Tỉ lệ</label><input id="fScale" type="number" step="0.05" min="0.2" max="4"></div>
+      <div class="fieldrow"><label>Đổi mẫu</label><select id="fSwap"></select></div>
+      <div class="btns">
+        <button id="bDup">⧉ Nhân bản</button>
+        <button id="bDel" class="del">🗑 Xoá</button>
+      </div>
+    </div>
+    <div id="hint">Trái: chọn · kéo đồ = di chuyển · Shift+kéo = xoay · kéo nền trống = xoay camera · Phải kéo = di chuyển tầm nhìn · Lăn = zoom · Delete = xoá · Esc = huỷ đặt</div>
+    <div id="toast">Đã lưu</div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OBJLoader } from 'three/examples/loaders/OBJLoader.js';
+import { MTLLoader } from 'three/examples/loaders/MTLLoader.js';
+import { OrbitControls } from 'three/examples/controls/OrbitControls.js';
+
+const MODEL_BASE = '../planner5d/assets/obj/';
+
+// ---------- room config ----------
+const ROOM = { w: 5, d: 15, h: 3.6, wallT: 0.1 };
+
+// ---------- renderer / scene ----------
+const main = document.getElementById('main');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.setSize(main.clientWidth, main.clientHeight);
+main.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x202127);
+
+const camera = new THREE.PerspectiveCamera(50, main.clientWidth/main.clientHeight, 0.05, 200);
+camera.position.set(8, 8, 11);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.2, 0);
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI/2 - 0.03;
+controls.update();
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+sun.position.set(8, 12, 6);
+scene.add(sun);
+
+// ---------- room (floor + walls + grid) ----------
+const roomGroup = new THREE.Group();
+scene.add(roomGroup);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(ROOM.w, ROOM.d),
+  new THREE.MeshLambertMaterial({ color: 0x9b968c })
+);
+floor.rotation.x = -Math.PI/2;
+roomGroup.add(floor);
+
+const wallMat = new THREE.MeshLambertMaterial({ color: 0xd8d4ca });
+function addWall(w, h, d, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+  m.position.set(x, y, z); m.userData.isWall = true; roomGroup.add(m); return m;
+}
+addWall(ROOM.w, ROOM.h, ROOM.wallT, 0, ROOM.h/2, -ROOM.d/2);       // bắc
+addWall(ROOM.w, ROOM.h, ROOM.wallT, 0, ROOM.h/2,  ROOM.d/2);       // nam
+addWall(ROOM.wallT, ROOM.h, ROOM.d, -ROOM.w/2, ROOM.h/2, 0);       // tây
+addWall(ROOM.wallT, ROOM.h, ROOM.d,  ROOM.w/2, ROOM.h/2, 0);       // đông
+
+const grid = new THREE.GridHelper(Math.max(ROOM.w, ROOM.d) + 6, 40, 0x555566, 0x35353d);
+grid.position.y = 0.005;
+roomGroup.add(grid);
+
+// ---------- state ----------
+const catalogItems = [];          // {id,name,cat}
+const modelCache = new Map();     // id -> THREE.Object3D template
+const placed = [];                // { group, id }
+let selected = null;              // group object
+let placingId = null;             // catalog id being placed
+let ghost = null;                 // ghost object
+let snap = true;
+
+// interaction state
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const floorPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+const movePlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+const drag = { active:false, mode:'move', startX:0, startY:0, moved:false, hit:false };
+
+const boxHelper = new THREE.BoxHelper(new THREE.Object3D(), 0x4ea1ff);
+boxHelper.visible = false;
+scene.add(boxHelper);
+
+// ---------- model loading ----------
+function loadModel(id) {
+  if (modelCache.has(id)) return Promise.resolve(modelCache.get(id));
+  return new Promise((resolve, reject) => {
+    const mtlLoader = new MTLLoader();
+    mtlLoader.load(`${MODEL_BASE}${id}.mtl`, (materials) => {
+      materials.preload();
+      const objLoader = new OBJLoader();
+      objLoader.setMaterials(materials);
+      objLoader.load(`${MODEL_BASE}${id}.obj`, (obj) => {
+        obj.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+        modelCache.set(id, obj);
+        resolve(obj);
+      }, undefined, reject);
+    }, undefined, reject);
+  });
+}
+
+// ---------- catalog UI ----------
+const catalogEl = document.getElementById('catalog');
+const searchEl = document.getElementById('search');
+
+function renderCatalog(filter = '') {
+  catalogEl.innerHTML = '';
+  const groups = {};
+  for (const it of catalogItems) {
+    if (filter && !it.name.toLowerCase().includes(filter.toLowerCase())) continue;
+    (groups[it.cat] = groups[it.cat] || []).push(it);
+  }
+  for (const [cat, items] of Object.entries(groups)) {
+    const g = document.createElement('div'); g.className = 'cat-group';
+    g.innerHTML = `<h4>${cat}</h4>`;
+    for (const it of items) {
+      const d = document.createElement('div'); d.className = 'cat-item';
+      d.dataset.id = it.id;
+      d.innerHTML = `<div class="thumb" data-thumb="${it.id}">▦</div><div class="lbl"><b>${it.name}</b></div>`;
+      d.addEventListener('click', () => enterPlaceMode(it.id, d));
+      g.appendChild(d);
+    }
+    catalogEl.appendChild(g);
+  }
+}
+searchEl.addEventListener('input', () => renderCatalog(searchEl.value));
+
+function enterPlaceMode(id, btn) {
+  document.querySelectorAll('.cat-item').forEach(e => e.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  placingId = (placingId === id) ? null : id;
+  if (!placingId) { removeGhost(); return; }
+  loadModel(placingId).then(() => { if (placingId === id) makeGhost(id); });
+}
+
+function makeGhost(id) {
+  removeGhost();
+  ghost = modelCache.get(id).clone(true);
+  ghost.traverse(o => {
+    if (o.isMesh) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      o.material = mats.map(m => {
+        const c = m.clone();
+        c.transparent = true; c.opacity = 0.45; c.depthWrite = false;
+        return c;
+      });
+      if (o.material.length === 1) o.material = o.material[0];
+    }
+  });
+  ghost.userData.isGhost = true;
+  scene.add(ghost);
+}
+
+function removeGhost() {
+  if (ghost) { scene.remove(ghost); disposeObject(ghost); ghost = null; }
+}
+
+function disposeObject(obj) {
+  obj.traverse(o => {
+    if (o.isMesh) {
+      if (Array.isArray(o.material)) o.material.forEach(m => m.dispose());
+      else o.material.dispose();
+      // geometry giữ chung -> không dispose
+    }
+  });
+}
+
+// ---------- placing / transform ----------
+function snapVal(v, step = 0.05) { return snap ? Math.round(v/step)*step : v; }
+
+function setItemTransform(group, x, y, z, rotDeg, scale) {
+  group.position.set(x, y, z);
+  group.rotation.y = rotDeg * Math.PI/180;
+  group.scale.setScalar(scale);
+}
+
+function addItem(id, x, y, z, rotDeg = 0, scale = 1) {
+  const tpl = modelCache.get(id);
+  if (!tpl) return null;
+  const g = tpl.clone(true);
+  g.userData.isItem = true;
+  g.userData.id = id;
+  setItemTransform(g, x, y, z, rotDeg, scale);
+  scene.add(g);
+  placed.push({ group:g, id });
+  return g;
+}
+
+// raycast helper: return { obj: mesh, root: group } or null
+function pickItem() {
+  const meshes = [];
+  for (const p of placed) p.group.traverse(o => { if (o.isMesh) meshes.push(o); });
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(meshes, false);
+  if (!hits.length) return null;
+  let root = hits[0].object;
+  while (root && !root.userData.isItem) root = root.parent;
+  return { point: hits[0].point, root };
+}
+
+function floorIntersect() {
+  raycaster.setFromCamera(pointer, camera);
+  const pt = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(floorPlane, pt) ? pt : null;
+}
+function planeIntersectAt(y) {
+  movePlane.constant = -y;
+  raycaster.setFromCamera(pointer, camera);
+  const pt = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(movePlane, pt) ? pt : null;
+}
+
+// ---------- selection ----------
+function select(group) {
+  selected = group;
+  boxHelper.visible = true;
+  syncPanel();
+}
+function deselect() {
+  selected = null;
+  boxHelper.visible = false;
+  document.getElementById('panel').style.display = 'none';
+}
+function syncPanel() {
+  const panel = document.getElementById('panel');
+  if (!selected) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  const name = (catalogItems.find(i => i.id === selected.userData.id) || {}).name || selected.userData.id;
+  document.getElementById('pTitle').textContent = name;
+  document.getElementById('fX').value = +selected.position.x.toFixed(3);
+  document.getElementById('fY').value = +selected.position.y.toFixed(3);
+  document.getElementById('fZ').value = +selected.position.z.toFixed(3);
+  document.getElementById('fRot').value = Math.round(selected.rotation.y * 180/Math.PI);
+  document.getElementById('fScale').value = +selected.scale.x.toFixed(3);
+}
+
+// swap model of selected
+function swapSelected(newId) {
+  if (!selected) return;
+  loadModel(newId).then(() => {
+    const x = selected.position.x, y = selected.position.y, z = selected.position.z;
+    const rot = selected.rotation.y * 180/Math.PI, sc = selected.scale.x;
+    scene.remove(selected);
+    placed.splice(placed.findIndex(p => p.group === selected), 1);
+    const ng = addItem(newId, x, y, z, rot, sc);
+    selected = null; select(ng);
+  });
+}
+
+// panel input bindings
+function bindNum(id, apply) {
+  const el = document.getElementById(id);
+  el.addEventListener('change', () => { if (selected) apply(parseFloat(el.value) || 0); });
+}
+bindNum('fX', v => { selected.position.x = snapVal(v); syncPanel(); });
+bindNum('fY', v => { selected.position.y = v; syncPanel(); });
+bindNum('fZ', v => { selected.position.z = snapVal(v); syncPanel(); });
+bindNum('fRot', v => { selected.rotation.y = v * Math.PI/180; syncPanel(); });
+bindNum('fScale', v => { selected.scale.setScalar(Math.max(0.1, v)); syncPanel(); });
+
+// swap dropdown
+const swapSel = document.getElementById('fSwap');
+function fillSwap() {
+  swapSel.innerHTML = catalogItems.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+}
+swapSel.addEventListener('change', () => { if (selected) swapSelected(swapSel.value); });
+
+document.getElementById('bDel').addEventListener('click', deleteSelected);
+document.getElementById('bDup').addEventListener('click', () => {
+  if (!selected) return;
+  const g = addItem(selected.userData.id, selected.position.x + 0.3, selected.position.y, selected.position.z + 0.3,
+    selected.rotation.y * 180/Math.PI, selected.scale.x);
+  select(g);
+});
+function deleteSelected() {
+  if (!selected) return;
+  scene.remove(selected);
+  placed.splice(placed.findIndex(p => p.group === selected), 1);
+  deselect();
+}
+
+// ---------- pointer interaction ----------
+function updatePointer(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  updatePointer(e);
+  const hit = pickItem();
+  drag.moved = false;
+  drag.startX = e.clientX; drag.startY = e.clientY;
+  drag.hit = !!hit;
+
+  if (placingId) {
+    const pt = floorIntersect();
+    if (pt) addItem(placingId, snapVal(pt.x), 0, snapVal(pt.z));
+    return;
+  }
+
+  if (hit) {
+    try { renderer.domElement.setPointerCapture(e.pointerId); } catch(_) {}
+    drag.active = true;
+    drag.mode = e.shiftKey ? 'rotate' : 'move';
+    drag.startRot = hit.root.rotation.y;
+    select(hit.root);
+    controls.enabled = false;
+  }
+}, { capture: true });
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  updatePointer(e);
+
+  // ghost follows floor
+  if (ghost) {
+    const pt = floorIntersect();
+    if (pt) ghost.position.set(snapVal(pt.x), 0, snapVal(pt.z));
+  }
+
+  if (!drag.active || !selected) return;
+
+  const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+  if (Math.abs(dx) + Math.abs(dy) < 2) return;
+  drag.moved = true;
+
+  if (drag.mode === 'move') {
+    const pt = planeIntersectAt(selected.position.y);
+    if (pt) {
+      selected.position.x = snapVal(pt.x);
+      selected.position.z = snapVal(pt.z);
+      syncPanel();
+    }
+  } else if (drag.mode === 'rotate') {
+    selected.rotation.y = drag.startRot - (dx * 0.012);
+    syncPanel();
+  }
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (drag.active) { drag.active = false; controls.enabled = true; }
+  // click on empty (no drag) -> deselect
+  if (!drag.moved && !drag.hit && !placingId && e.button === 0) deselect();
+});
+
+// cancel placing
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (placingId) { placingId = null; removeGhost(); document.querySelectorAll('.cat-item').forEach(x=>x.classList.remove('active')); }
+    else deselect();
+  } else if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (selected && document.activeElement.tagName !== 'INPUT') deleteSelected();
+  }
+});
+
+// ---------- toolbar ----------
+document.getElementById('bClear').addEventListener('click', () => {
+  if (!confirm('Xoá hết đồ đã đặt?')) return;
+  for (const p of placed) { scene.remove(p.group); }
+  placed.length = 0; deselect();
+});
+document.getElementById('bSnap').addEventListener('click', (e) => { snap = !snap; e.target.classList.toggle('on', snap); });
+document.getElementById('bWalls').addEventListener('click', (e) => {
+  roomGroup.children.forEach(c => { if (c.userData.isWall) c.visible = !c.visible; });
+  e.target.classList.toggle('on');
+});
+document.getElementById('bGrid').addEventListener('click', (e) => { grid.visible = !grid.visible; e.target.classList.toggle('on'); });
+
+// ---------- save / load ----------
+function serialize() {
+  return {
+    version: 1,
+    room: ROOM,
+    items: placed.map(p => ({
+      id: p.group.userData.id,
+      x: +p.group.position.x.toFixed(3),
+      y: +p.group.position.y.toFixed(3),
+      z: +p.group.position.z.toFixed(3),
+      rot: Math.round(p.group.rotation.y * 180/Math.PI),
+      scale: +p.group.scale.x.toFixed(3),
+    })),
+  };
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = 1;
+  setTimeout(() => t.style.opacity = 0, 1800);
+}
+document.getElementById('bSave').addEventListener('click', () => {
+  const data = JSON.stringify(serialize(), null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'layout.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Đã tải layout.json');
+});
+document.getElementById('bLoad').addEventListener('click', () => document.getElementById('fileLoad').click());
+document.getElementById('fileLoad').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      // clear
+      for (const p of placed) { scene.remove(p.group); }
+      placed.length = 0; deselect();
+      // load async
+      const items = data.items || [];
+      Promise.all(items.map(i => loadModel(i.id))).then(() => {
+        for (const i of items) addItem(i.id, i.x, i.y ?? 0, i.z, i.rot ?? 0, i.scale ?? 1);
+        toast(`Đã mở ${items.length} đồ vật`);
+      });
+    } catch (err) { toast('Lỗi đọc JSON'); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+// ---------- thumbnails (lazy, staggered) ----------
+const thumbTarget = new THREE.WebGLRenderTarget(128, 128);
+const thumbScene = new THREE.Scene();
+thumbScene.background = new THREE.Color(0x30323a);
+const thumbCam = new THREE.PerspectiveCamera(40, 1, 0.01, 50);
+const thumbSun = new THREE.DirectionalLight(0xffffff, 0.8); thumbSun.position.set(3,5,3); thumbScene.add(thumbSun);
+thumbScene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 0.7));
+const thumbObj = new THREE.Object3D(); thumbScene.add(thumbObj);
+
+async function renderThumb(id) {
+  const tpl = await loadModel(id);
+  const el = document.querySelector(`.thumb[data-thumb="${id}"]`);
+  if (!el) return;
+  const holder = new THREE.Object3D();
+  const clone = tpl.clone(true);
+  holder.add(clone);
+  thumbObj.add(holder);
+  const box = new THREE.Box3().setFromObject(holder);
+  const size = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  const d = Math.max(size.x, size.y, size.z);
+  thumbCam.position.set(c.x + d*0.7, c.y + d*0.55, c.z + d*0.9);
+  thumbCam.lookAt(c);
+  thumbCam.updateProjectionMatrix();
+  const prevX = renderer.getRenderTarget();
+  renderer.setRenderTarget(thumbTarget);
+  renderer.render(thumbScene, thumbCam);
+  const buf = new Uint8Array(128*128*4);
+  renderer.readRenderTargetPixels(thumbTarget, 0, 0, 128, 128, buf);
+  renderer.setRenderTarget(prevX);
+  thumbObj.remove(holder);
+  // build image (flip Y)
+  const cnv = document.createElement('canvas'); cnv.width = cnv.height = 128;
+  const ctx = cnv.getContext('2d');
+  const idat = ctx.createImageData(128, 128);
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+    const src = ((127 - y) * 128 + x) * 4, dst = (y * 128 + x) * 4;
+    idat.data[dst] = buf[src]; idat.data[dst+1] = buf[src+1]; idat.data[dst+2] = buf[src+2]; idat.data[dst+3] = 255;
+  }
+  ctx.putImageData(idat, 0, 0);
+  el.innerHTML = ''; el.appendChild(cnv);
+}
+
+function scheduleThumbs() {
+  let i = 0;
+  const step = () => {
+    if (i >= catalogItems.length) return;
+    renderThumb(catalogItems[i].id).catch(() => {}).finally(() => { i++; setTimeout(step, 180); });
+  };
+  setTimeout(step, 300);
+}
+
+// ---------- animate ----------
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  if (selected) boxHelper.setFromObject(selected);
+  renderer.render(scene, camera);
+}
+
+function resize() {
+  renderer.setSize(main.clientWidth, main.clientHeight);
+  camera.aspect = main.clientWidth/main.clientHeight;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+// ---------- boot ----------
+(async function boot() {
+  const res = await fetch('catalog.json');
+  const cat = await res.json();
+  catalogItems.push(...cat.models);
+  fillSwap();
+  renderCatalog();
+  scheduleThumbs();
+  animate();
+  toast('Sẵn sàng — chọn đồ rồi bấm vào sàn để đặt');
+})();
+
+// API để script/dùng ngoài (không bắt buộc)
+window.__tool = {
+  catalog: () => catalogItems.slice(),
+  list: () => placed.map(p => ({ id: p.group.userData.id, x: p.group.position.x, y: p.group.position.y, z: p.group.position.z, rot: p.group.rotation.y * 180/Math.PI, scale: p.group.scale.x })),
+  add: (id, x, y = 0, z = 0, rot = 0, scale = 1) => { loadModel(id).then(() => { const g = addItem(id, x, y, z, rot, scale); select(g); }); },
+  serialize: () => serialize(),
+  get placing() { return placingId; },
+  get selected() { return selected ? selected.userData.id : null; },
+  screenXY: (x, y, z) => {
+    const v = new THREE.Vector3(x, y, z).project(camera);
+    const r = renderer.domElement.getBoundingClientRect();
+    return { x: (v.x*0.5+0.5)*r.width + r.left, y: (-v.y*0.5+0.5)*r.height + r.top };
+  },
+};
+</script>
+</body>
+</html>

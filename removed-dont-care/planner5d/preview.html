@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Planner5D preview</title>
+<style>body{margin:0;background:#222}#info{position:fixed;top:8px;left:8px;color:#eee;font:13px monospace;z-index:2}</style>
+</head>
+<body>
+<div id="info">loading…</div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.128.0/build/three.module.js",
+"three/examples/":"https://unpkg.com/three@0.128.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OBJLoader} from 'three/examples/loaders/OBJLoader.js';
+import {MTLLoader} from 'three/examples/loaders/MTLLoader.js';
+import {OrbitControls} from 'three/examples/controls/OrbitControls.js';
+
+const m = new URLSearchParams(location.search).get('m') || '75';
+const info = document.getElementById('info');
+info.textContent = m;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x333333);
+const cam = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.01, 100);
+cam.position.set(2, 1.5, 2);
+const ren = new THREE.WebGLRenderer({antialias:true});
+ren.outputEncoding = THREE.sRGBEncoding;
+ren.setSize(innerWidth, innerHeight);
+document.body.appendChild(ren.domElement);
+const ctl = new OrbitControls(cam, ren.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x444444,0.9));
+const dir = new THREE.DirectionalLight(0xffffff,0.6); dir.position.set(3,5,2); scene.add(dir);
+
+const fit = obj => {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  info.textContent = `${m}  size=(${size.x.toFixed(2)}, ${size.y.toFixed(2)}, ${size.z.toFixed(2)}) m`;
+  cam.position.copy(c).add(new THREE.Vector3(size.x, size.y, size.z).multiplyScalar(0.9));
+  ctl.target.copy(c); ctl.update();
+};
+
+new MTLLoader().load(`/planner5d/assets/obj/${m}.mtl`, materials => {
+  materials.preload();
+  const loader = new OBJLoader();
+  loader.setMaterials(materials);
+  loader.load(`/planner5d/assets/obj/${m}.obj`, obj => { scene.add(obj); fit(obj); window.__dbg = {obj, materials}; }, undefined,
+    e => info.textContent = 'ERR ' + e);
+}, undefined, () => { /* mtl fail -> vẫn load obj */ });
+
+(function loop(){requestAnimationFrame(loop); ctl.update(); ren.render(scene,cam);})();
+</script>
+</body>
+</html>

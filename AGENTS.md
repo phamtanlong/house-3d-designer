@@ -1,39 +1,285 @@
-# Project memory — Nhà ống 5×15 m (Vietnamese tube house)
+# Repository Guidelines
 
-Read this first in every new session. Reply to the user in Vietnamese.
+Read this first in every new session. **Reply to the user in Vietnamese.** Code comments, UI text, and room names are Vietnamese; identifiers are English.
 
-## User's working rules
-- **2D first, 3D only on explicit request.** Iterate on 2D floor plans (feedback round) to save tokens. Do NOT regenerate/modify the 3D model (`index.html`) unless the user explicitly says to make the 3D model.
-- 2D drawings: **white background, black lines** (normal printed-drawing look). The user rejected the dark AutoCAD-style background.
+## Project Overview
+
+This repo holds the design for a Vietnamese tube house (nhà ống) 5 × 15 m. It produces two deliverables:
+- **2D floor-plan options** (`cad/*.py` → DXF + PNG). This is the main workflow: the user picks among options in feedback rounds.
+- **3D concept** (`index.html`): a single Three.js file you open in a browser.
+
+### User's working rules
+- **2D first, 3D only on explicit request.** Iterate on 2D plans to save tokens. Do NOT touch `index.html` unless the user explicitly asks for 3D work.
+- 2D drawings: **white background, black lines** (printed-drawing look). The user rejected the dark AutoCAD-style background.
 - "Tầng 1" = **Lầu 1** (first upper floor), not the ground floor.
 
-## Brief (from the user)
-- Lot 5 × 20 m: house 5 × 15 m + 5 m front yard (car parking + kids' play area). Both side walls are party walls (no side windows).
-- 1 trệt + 2 lầu + tum.
+### Brief (from the user)
+- Lot 5 × 20 m: house 5 × 15 m plus a 5 m front yard (car parking and a kids' play area). Both side walls are party walls, so there are no side windows.
+- 1 trệt + 1 lầu + tum. **Lầu 2 was removed** on 2026-11-13. Its rooms (2 PN, WC, kho) are dropped, not moved, unless the user says otherwise.
   - Trệt: phòng khách, bếp, 1 phòng ngủ, 1 WC
   - Lầu 1: 2 phòng ngủ, 1 WC, 1 phòng đọc sách
-  - Lầu 2: 2 phòng ngủ, 1 WC, 1 nhà kho
-  - Tum: phòng thờ, phòng giặt, sân phơi đồ
-- Floor heights used so far: trệt 3.6 m, lầu 3.4 m, tum 3.0 m.
+  - Tum (directly above Lầu 1): phòng thờ, phòng giặt, sân phơi đồ
+- Floor heights: trệt 3.6 m, lầu 3.4 m, tum 3.0 m.
 
-## Current status
-- `index.html` — 3D concept (Three.js, single file, opens by double-click; needs internet for CDN). Layout = same as 2D option PA1 on Lầu 1/Lầu 2. Layout untouched since the 2D workflow started; visual update on user request: procedural canvas textures (plaster walls, wood planks, tiles, pavers, granite, grass, asphalt) via `worldUV` (UV in metres, `size` = metres per texture tile), dark edge outlines on walls/slabs/stair treads, and the "Bỏ 2 tường bên" toggle hides both side walls + both yard walls + both neighbours.
-- Lầu 1: 5 options PA1–PA5 drawn in 2D, **waiting for user feedback** (user has not chosen yet):
-  - PA1 like 3D: front bedroom + balcony | U-stair + WC (1.2 m wide) mid | reading room beside lightwell | back bedroom
-  - PA2 reading room at the front + balcony; bedrooms mid (lit only via lightwell) and back
-  - PA3 U-stair rotated across the width (2.2 m deep), square WC 2.0×2.25, larger reading room
-  - PA4 big lightwell between stair/corridor/reading room; WC at back facade with window; small back bedroom
-  - PA5 open reading room (library) off the corridor; back bedroom with rear loggia
-  - PA2/PA3/PA4 change stair or WC position → would affect all other floors.
-- Next: apply the user's feedback on Lầu 1, then do the other floors in 2D the same way.
+### Layout rules (user, 2026-11-13) — apply to every floor and every new option
+- **WC oriented crosswise** ("quay ngang"): long side along the house width (x), short side along the depth (y). Never draw a WC whose long side runs front-to-back.
+- **Stair runs along the length** (flights parallel to y) on the **right side** of the house, against the right party wall (x up to 4800). No crosswise stairs, no left-side stairs.
+- **Corridor width front-to-back = stair width.** The corridor beside the stair keeps that width all the way through the house.
+- Everything drawn before these rules is superseded: Lầu 1 PA1–PA5 still have the stair on the left or crosswise. Trệt has been redrawn under the rules (2026-11-13); `index.html` got the new stair the same day (see 3D below).
+- How the rules are drawn (Trệt): right band x 3800–4800 (clear 1000) = stair + corridor, corridor partition axis x 3750; rooms in the left band x 200–3700 (3.5 m). The stair sits inside the corridor band and blocks it, so the stair end that faces the house interior must border an open common room (khách/ăn) that runs ≥ 900 past the stair end; otherwise nobody can get from the left band into the corridor. Enclosed rooms beside a stair need their door before the stair foot.
+- **Stair shape** (user, 2026-11-13, given for the 3D; same for every floor): from the floor, 4 risers crosswise → 1 diagonal winder in the corner → 11 risers lengthwise → 1 diagonal winder → 4 risers crosswise → next floor. 21 risers (trệt 3.6 m → 171 mm, lầu 3.4 m → 162 mm), going 260, flight width 1.0 m (user's choice). The long flight is against the right wall and both short flights point into the house, so the stair is 1.78 × 4.6 m (x 3020–4800, y 4600–9200 in 3D). Each corner square is split along its diagonal: the first half is the tread of riser 4 (16), the second half is the diagonal step.
+- **Trệt front spacing** (user, 2026-11-13): the sofa is 1 m from the main door (sofa y 1200, door wall inner face y 200), and the stair starts 1 m behind the sofa (sofa ends at y 3600 → stair at y 4600).
+- **WC exception** (user, 2026-11-13, answering the 3D stair question): the WC goes **lengthwise ("để dọc") at the back, beside the back bedroom**, and the bedroom shrinks; khách and bếp are connected (open); the dining table runs along the length. The user wrote "tầng 1", but kitchen and living exist only on Trệt, so it was applied to Trệt; Lầu 1's WC was stacked above it for the plumbing.
 
-## Tooling
-- AutoCAD MCP (`autocad-mcp-pro` 1.8.0, https://github.com/U-C4N/Autocad-MCP) installed via `pipx --python python3.12 "autocad-mcp-pro[pdf]"`; venv python: `~/.local/pipx/venvs/autocad-mcp-pro/bin/python`.
-- Registered in `.omp/mcp.json` as server `autocad` (headless ezdxf backend, `ALLOWED_PATHS` = this project only, `DISCOVERY_MODE=search` → call tools through `search_tools` / `describe_tool` / `call_tool`). No AutoCAD on this Mac.
-- `cad/mcp_call.py` — stdio MCP client using the same config (`session()` helper; CLI: `python cad/mcp_call.py <tool> '<json>'`).
-- `cad/floor1_options.py` — all Lầu 1 options as data (walls/openings/stairs/rooms/furniture/notes). Run:
-  `~/.local/pipx/venvs/autocad-mcp-pro/bin/python cad/floor1_options.py [PA1 ...]`
-  Output in `cad/out/`: `PA*.dxf` (opens in AutoCAD), `PA*.png` (plan + notes), `lau1_so_sanh.png` (side-by-side comparison).
-- Drawing conventions in the script: units mm; origin = front-left outer corner; x across (0→5000), y into depth (0→15000), y<0 = balcony/street. Exterior ring axis inset 100 (wall 200), partitions 100. U-stair 20 risers × 170, going 260, flight width 1100.
-- Tools used: `drawing_new`, `arch_plan_from_spec` (rooms need non-empty `number`; areas are measured, never typed), `arch_stair` (kind `u`), `arch_catalogue_insert` (rotation 0 = back on a bottom wall; 180 top wall; -90 left wall; 90 right wall), `entity_create_polyline/line/text/mtext`, `arch_dimension_chains` (left+top; bottom collides with the balcony), `drawing_save_as`.
-- Gotchas: MCP `view_screenshot` and `drawing_export_pdf` render dark background only → PNGs are rendered from the saved DXF with ezdxf `Configuration(background_policy=WHITE, color_policy=BLACK)` (`render_png` in the script). Room labels are anchored at their top-left; narrow lightwells are labelled `G.TRỜI`. `arch_stair` with direction 180 draws the "UP" text upside down (cosmetic).
+### Current status
+- **Next:** user feedback on the new Trệt PA1–PA7, then redraw Lầu 1 under the layout rules (stair hole must match the chosen Trệt stair), then Tum. No Lầu 2.
+- **Lầu 1:** PA1–PA5 drawn (`cad/out/`). Waiting for user feedback; the user has not chosen yet.
+  - PA1 (like 3D): front bedroom + balcony | U-stair + WC (1.2 m wide) in the middle | reading room beside the lightwell | back bedroom
+  - PA2: reading room at the front + balcony; bedrooms in the middle (lit only via the lightwell) and at the back
+  - PA3: U-stair rotated across the width (2.2 m deep), square WC 2.0×2.25, larger reading room
+  - PA4: big lightwell between stair, corridor and reading room; WC at the back facade with a window; small back bedroom
+  - PA5: open reading room (library) off the corridor; back bedroom with a rear loggia
+  - PA2, PA3 and PA4 move the stair or WC, so choosing one affects all other floors.
+- **Trệt:** PA1–PA7 redrawn under the layout rules (`cad/out/tret/`, 2026-11-13). Waiting for user feedback. Old PA1–PA10 are gone (PA8–PA10 outputs deleted).
+  - Every option has the 5 m front yard: car on the left, kids' play area on the right, sliding gate.
+  - Default stair = `stair2(y0)`: 2 straight flights in line (10 + 10 risers × 180, landing 1.0 m), 1000 wide, 5680 long, rising toward the back.
+  - PA1: stair at the front | khách + ăn + bếp open on the left | lightwell 3.5×1.2 | WC ngang 3.5×1.45 | PN1 full width at the corridor end (`back_block()`)
+  - PA2: PA1 front; PN1 suite full width with en-suite WC ngang 2.5×1.45 at the back facade (only WC on Trệt); KHO under flight 2
+  - PA3: PA1 with a 1.2 m covered porch (facade axis y 1300); PN1 4.6×2.7
+  - PA4: stair at the back (y 9100–14780); PN1 at the front facade, entry through the corridor; WC ngang + lightwell; khách + ăn + bếp at the back beside the stair
+  - PA5: U-stair along the length (2 flights × 1000 side by side, x 2800–4800, y 4300–7640); khách full width at the front
+  - PA6: PA1 with kitchen/dining at the front (sink window to the yard) and living in the middle
+  - PA7: single 20-riser flight (4940, no landing, > 18 risers) + KHO under it; kitchen island
+- **3D (`index.html`):** levels Trệt (y 0) · Lầu 1 (y 3.6) · Tum (y 7.0, `levels[2]`), roof at `ROOF_Y` 10.0. Lầu 2 was removed on 2026-11-13. The core was rebuilt the same day around the new stair (`stairs()` + `prism()` for the winders, grid constants `ST_W/ST_G/X_LF/X_ST/X_COR/Z_ST0/Z_ST1/X_WC`):
+  - Trệt (user, 2026-11-13): khách at the front, then bếp + ăn, all open.
+    - A tủ chén sits under the long flight of the stair (x 4.25–4.8, y 6.2–8.15, where the underside is > 1 m), facing the dining table.
+    - The dining table runs along the length right beside it (x 2.4–3.2, y 5.9–7.5), with 2 chairs inside the stair well.
+    - Opposite, the kitchen runs along the left wall: fridge, counter with sink and cooktop, upper cabinets (y 4.65–8.35).
+    - Behind the stair is a "Sảnh sau" hall leading to PN1 x 0.2–3.55 + WC dọc x 3.65–4.8 at the back (`backBedroom()`). The lightwell garden is open on Trệt.
+  - Lầu 1: PN2 at the front. The reading room (user, 2026-11-13) is in the left middle, x 0.2–2.02, y 4.05–8.37, with **no partition to the corridor**; only the glass in front of the lightwell remains. It has a 3 m long desk against the left wall (y 5.1–8.1) with 3 chairs, and a bookshelf at the desk head against PN2's wall. Corridor x 2.02–3.02 beside the stair; hall behind the stair; PN3 + WC dọc at the back (same `backBedroom()`, stacked above Trệt).
+  - Tum: hall left of the stair, rails around the stair hole, phòng thờ door at x 0.35–1.15 (left of the altar; the hall in front of the stair is only 0.5 m deep now), phòng giặt behind the stair, sân phơi at the back.
+  - Upper slabs: `STAIR_HOLE` = the whole stair footprint. A rail runs on the corridor side of the hole (y 5.6–8.2 on Lầu 1, plus the start flight on Tum) and along its front edge, and a wall runs behind the stair on every floor.
+  - Visual features: procedural textures, dark edge outlines, the section toggle, walk mode.
+  - Default toggles (user, 2026-11-13): "Bỏ 2 tường bên" and "Nội thất" ticked; "Nhà hàng xóm 2 bên" and "Tên phòng" unticked.
+
+## Architecture & Data Flow
+
+### 2D pipeline (`cad/`)
+```
+OPTIONS["PA<n>"] (spec dict, data only)
+  → main(ids)  — one MCP session (mcp_call.session) per run
+  → plan_common.draw(call, opt, intent, level, stair, area_note, site)
+       drawing_new → arch_plan_from_spec (walls/openings/rooms) → arch_stair → arch_catalogue_insert
+       → voids/labels/notes (entity_create_*) → arch_dimension_chains (left + top) → site() callback
+  → drawing_save_as  cad/out[/tret]/<id>.dxf
+  → render_png (ezdxf + matplotlib Agg, white bg / black lines)  <id>.png
+  → contact_sheet (only when len(ids) > 1)  lau1_so_sanh.png / tret_so_sanh.png
+```
+- Each script starts **its own** stdio MCP server, using the command and env from `.omp/mcp.json`. Scripts don't depend on the agent's MCP session and run from any cwd (`ROOT` comes from `__file__`).
+- `session()` yields `(client, call)`. `call(tool, **args)` routes through the server's `call_tool` proxy with `raise_on_error=False`, then unwraps a lone `{"result": …}`.
+- Room areas are **measured** by `arch_plan_from_spec`, never typed. The script prints them and adds them to the notes.
+
+### 3D (`index.html`)
+- One `<script type="module">`. An importmap loads `three@0.170.0` (core + `examples/jsm` addons: OrbitControls, CSS2DRenderer, RoomEnvironment) from jsdelivr. There is no build step.
+- Script sections, marked by `// ================== NAME ==================` banners, in this order:
+  1. KÍCH THƯỚC (dimensions)
+  2. RENDERER
+  3. TEXTURE
+  4. VẬT LIỆU (materials)
+  5. HÀM DỰNG HÌNH (geometry helpers)
+  6. NHÓM ĐỐI TƯỢNG (object groups)
+  7. TẦNG TRỆT
+  8. LẦU 1
+  9. TUM
+  10. MÁI (roof)
+  11. SÂN TRƯỚC (front yard)
+  12. BẢNG DIỆN TÍCH (area table)
+  13. TƯƠNG TÁC (interaction)
+  14. ĐI TRONG NHÀ (walk mode)
+
+  The init block (camera, `applyState()`, `setAnimationLoop`) comes last.
+- Each level is a group: `levels[i] = {name, y, h, root, s (structure), f (furniture, userData.jitter), wh, rooms}`.
+- Global registries:
+  - `sectionHidden`: meshes hidden by "Bỏ 2 tường bên"
+  - `labels {obj, level, kind: 'room'|'tag'}`
+  - `zones {level, name, x0..z1}`: room names shown in the walk HUD
+  - `surfaces`: walkable meshes
+- UI state lives in `state = {level, section, neighbors, labels, furniture}`. All visibility goes through `applyState()`. Camera moves go through `flyTo([pos, target])`, which sets a tween that the render loop eases.
+
+## Key Directories
+- `cad/`: 2D generators and helpers (Python).
+- `cad/out/`: Lầu 1 outputs (`PA*.dxf|png`, `lau1_so_sanh.png`). **Committed**: generated files are tracked.
+- `cad/out/tret/`: Trệt outputs (`PA1–PA7`, `tret_so_sanh.png`, a 4-column grid).
+- `.omp/`: `mcp.json`, the AutoCAD MCP server config.
+- `removed-dont-care/`: archived experiments (Planner5D fetch/convert, a furniture_tool web app). Ignore it. It is not in `.gitignore`, so it shows as untracked.
+
+## Development Commands
+```bash
+PY=~/.local/pipx/venvs/autocad-mcp-pro/bin/python      # the only interpreter with fastmcp/ezdxf
+
+$PY cad/floor1_options.py            # all Lầu 1 options + rebuild lau1_so_sanh.png
+$PY cad/floor1_options.py PA3        # one option (comparison sheet NOT rebuilt → may be stale)
+$PY cad/tret_options.py PA1 PA7      # subset ≥2 → sheet OVERWRITTEN with only these options
+$PY cad/tret_options.py              # all Trệt options + tret_so_sanh.png
+
+$PY cad/mcp_call.py search_tools '{"query":"stair"}'      # explore MCP tools
+$PY cad/mcp_call.py describe_tool '{"name":"arch_stair"}'
+$PY cad/mcp_call.py <tool> '<json args>'                    # any tool; JSON output cut at 60k chars
+
+open index.html                       # 3D; needs internet for the CDN
+```
+- No build, lint, or package-install step exists.
+- Option ids are not validated up front. A typo raises `KeyError` mid-run, after earlier options are already saved.
+
+## Code Conventions & Common Patterns
+
+### General
+- Units: **2D in mm, 3D in metres**. Origin is the front-left outer corner. x runs across the width (0→5000), y runs into the depth (0→15000). y < 0 is the balcony/street; on Trệt the yard runs to y = −5000.
+- 3D mapping: `x3d = x/1000`, `z3d = y/1000`, `y3d` = height.
+- Generated outputs are named by option id: `PA<n>.dxf|png`.
+- Room names are uppercase Vietnamese: `PHÒNG NGỦ 2`, `P. ĐỌC SÁCH`, `P. KHÁCH`, `BẾP + ĂN`, `G.TRỜI` (narrow lightwell). Room labels are anchored at their top-left.
+
+### 2D option spec (`OPTIONS["PA<n>"]`)
+- Keys: `title, idea, pros, cons, walls, openings, stairs, rooms, voids, furniture[, labels, outlines]`. `outlines`: closed polygons (stair landings).
+  - `stairs`: `[((x, y), dir_deg, "right"|"left"[, override])]`. The script's `STAIR` dict is merged with the optional override, e.g. `{"kind": "straight", "width": 1000}`.
+  - `rooms`: `[(name, (x, y))]`. Ids become `R1…` and numbers `"{level}.{k:02d}"`; `arch_plan_from_spec` requires a non-empty `number`.
+  - `furniture`: `[(catalogue_name, x, y, rot)]`. Rotation: 0 = back on a bottom wall, 180 = top wall, −90 = left wall, 90 = right wall. Names in use: `double_bed, nightstand, wardrobe, shower_tray, wc, wall_basin, desk, armchair, bookshelf, sofa_3_seat, coffee_table, kitchen_counter, fridge, dining_table_4`.
+  - `voids`: `[(x0, y0, x1, y1)]`, drawn as a HIDDEN-linetype cross.
+  - `labels`: `[(text, (x, y))]`.
+- Walls: build them with `Walls().add(id, a, b).op(wall_id, u0, u1, tag, kind)`.
+  - Calls chain. Walls are 100 mm `aac` partitions, horizontal or vertical only.
+  - Add each wall from its smaller to its larger coordinate.
+  - `op()` takes **absolute** x or y along the wall.
+- Exterior openings: `front(x0, x1, tag, KIND)` and `back(...)`. They compute offsets on the `EXT` ring (axis inset 100, wall 200). Side walls are party walls, so there is no side-wall helper.
+- Opening kinds:
+
+  | Kind | Sill (mm) | Height (mm) |
+  |---|---|---|
+  | `DOOR` | – | – |
+  | `GLASS_DOOR` | 0 | 2700 |
+  | `WINDOW` | 900 | 1400 |
+  | `HIGH_WINDOW` | 1600 | 600 |
+  | `GLASS` | 0 | 3200 |
+
+- Every wall and opening id/tag must be unique within an option (`D1`, `K1`, `C1`, `S1`…).
+- Reuse the presets in `tret_options.py` (`stair2()`, `back_block()`/`back_rooms()`, `living()`, `kitchen()`, `wc_row()`, `bedroom()`, `SHOPFRONT`) and the `bedroom()` helper in `floor1_options.py`. Don't copy their coordinates.
+- One room label per closed face (`arch_plan_from_spec` refuses a second `at` in an already-labelled face); name merged spaces once (e.g. `KHÁCH + ĂN + BẾP`) and add zone names via `labels`. A room label's name line sits slightly above its anchor: keep anchors ≥ 250 below a wall.
+- `site` callback draws outside the house: `balcony` (Lầu 1), `yard` (Trệt; also uses `entity_create_circle`).
+- Stair dimensions:
+
+  | Floor | Risers | Riser height (mm) | Going (mm) | Flight width (mm) |
+  |---|---|---|---|---|
+  | Lầu | 20 | 170 | 260 | 1100 |
+  | Trệt | 20 | 180 | 260 | 1000 (straight / `stair2`, U in PA5) |
+
+  Measured footprints:
+  - U from (750, y0), dir 90, right → x 200–2400, y0…y0+3440
+  - U from (3640, 4600), dir 180, right → x 200–3640, y 4050–6250
+  - straight, 1000 wide → 4940 long; `stair2(y0)` (2 × 10 risers + 1000 landing) → y0…y0+5680, x 3800–4800
+  - U from (4300, y0), dir 90, left, width 1000 → x 2800–4800, y0…y0+3340
+- Error handling: `plan_common.checked(call, tool, **args)` raises `RuntimeError("<tool>: <message>")` when a result dict has `ok: False`.
+  - Use it for every MCP call whose failure matters.
+  - Plain-text error results slip past it.
+  - Nothing is caught, so one failure stops the run.
+
+### 2D gotchas
+- MCP `view_screenshot` and `drawing_export_pdf` render only on a dark background. Always produce PNGs with `render_png`, which uses ezdxf `Configuration(background_policy=WHITE, color_policy=BLACK)`.
+- The ezdxf renderer drops the `\P` after an auto-wrapped MTEXT line. That is why `draw()` wraps notes itself (62 chars) into one wide MTEXT.
+- Areas are measured per closed face. Rooms without separating walls merge: the stair and corridor count into the living room. A `GLASS_DOOR` opening splits faces.
+- `arch_dimension_chains` uses only the left and top sides; the bottom chain collides with the balcony.
+- `arch_stair` with direction 180 draws "UP" upside down. This is cosmetic.
+
+### 3D patterns (`index.html`)
+- `box(g, x0, x1, y0, y1, z0, z1, m)` takes **absolute min/max**, not sizes.
+- Walls:
+  - `wall(g, axis, u0, u1, c0, c1, y, h, openings, m)`: `axis 'x'` runs along x at depth c, `'z'` runs along z.
+  - Openings are `{from, to, bottom, top, kind: 'door'|'window'|'glassdoor'|'open', panels, swing}`.
+  - Side walls must go through `sideWalls()` or into `sectionHidden`.
+- `room(lv, name, x0, x1, z0, z1, m, {area, label, ly})` does four things:
+  - adds the floor finish
+  - adds a `zone` for the walk HUD
+  - adds a CSS2D label, attached to `scene` and not to `lv.root`
+  - adds an area entry, as a typed rectangle (unlike 2D, where areas are measured)
+- Three seeded PRNGs:
+
+  | PRNG | Seed | Used for |
+  |---|---|---|
+  | `rnd` | 7 | layout/décor |
+  | `jrnd` | 3 | z-fight jitter only |
+  | `trnd` | 11 | textures |
+
+  - Add new `rnd()` calls only at the end of the existing call order; every call shifts later outputs (books, clothes).
+  - Never use `jrnd` or `trnd` for layout.
+- Z-fighting:
+  - The renderer uses `logarithmicDepthBuffer`.
+  - `box()` in a group with `userData.jitter` (`lv.f`) grows by a seeded 1–3 mm. `cyl`, `sphere` and `beam` do not.
+  - Keep ≥7 mm between furniture faces, or nest one piece inside the other. In `bed()` the frame starts inside the headboard; floor décor sits at +25 mm.
+- Textures: `canvasTex` factories (`plaster, tiles, bricks, planks, grain, dots, grass`) are UV-mapped with `worldUV` (UV in metres; `size` = metres per tile). `outline(mesh)` adds dark edges.
+- Camera: OrbitControls with `zoomToCursor` and arrow-key pan. `#dragBtns` swaps left-drag/one-finger between rotate and pan.
+- Walk mode (ĐI TRONG NHÀ):
+  - Constants: `EYE 1.6`, `STEP 0.35`, `WALK 1.4`, `RUN 3.2`; FOV 70 while walking, 45 otherwise.
+  - **Horizontal collision ON except doors** (user, 2026-11-13; it replaced the earlier "no collision" request). The walker is a cylinder `R 0.22`. `moveAxis()` moves x and z separately, casting horizontal rays at the `BODY` heights (0.37–1.7 m above the feet), 3 rays per height (centre ± 0.9R), against `surfaces` with `solid`. Non-solid meshes are tagged `userData.pass`: door leaves (`doorLeaf`), the glazing of `glassdoor` openings, and the yard gate leaf. Anything lower than 0.37 above the feet does not block (stair risers, tam cấp, rugs, pebbles) and is climbed by `settle()` (downward ray from feet + `STEP`). Door assist: if only one body edge is blocked and the centre is free, the walker slides sideways into the opening. A throwaway-script test confirmed walking trệt → lầu 1 → tum on the new stair and stopping at walls, rails and furniture.
+  - New meshes that should be walk-through (doors, curtains…) need `userData.pass = true`; everything else blocks automatically.
+  - `startWalk` saves `{level, section}` and forces `level: 'all', section: false`; `stopWalk` restores them.
+  - The HUD `#walkHud` sits bottom-left (it must not cover the view) and collapses via ▾.
+
+### 3D: things that must stay in sync
+- Checkbox `checked` attributes (`#tSection`, `#tNeighbors`, `#tLabels`, `#tFurniture`) ↔ `state` defaults in TƯƠNG TÁC. `.on` classes on `#levelBtns` / `#dragBtns` ↔ the initial state.
+- "Nhà hàng xóm" has no effect while `section` is on (`neighbors && !section`).
+- Adding or removing a level touches all of these:
+  - `LEVELS` and `ROOF_Y`
+  - the per-level build blocks (`levels[i]`; TUM uses `levels[2]`, MÁI uses `LEVELS[2].y`)
+  - the `#levelBtns` HTML (`data-level` = level index)
+  - the `WALK_START` keys
+  - `footprint[]` / `note[]` in BẢNG DIỆN TÍCH
+  - the neighbour box heights (`neighborL/R`) and the 'all' camera in `focusY` / `VIEWS.persp` / `VIEWS.front`
+  - the `.sub` subtitle and the `#info` heights
+  - `applyState` derives the top level from `levels.length`.
+- Walk HUD hint text ↔ `KEYS` and the pad controls.
+- `stairs()` and `bathroom()` hard-code positions derived from the grid constants (`Z_ST0`, `X_ST`, `X_COR`…). Move them together with the constants.
+
+## Important Files
+- `cad/plan_common.py`: `EXT`, opening kinds, `front`/`back`, `Walls`, `checked`, `draw`, `render_png`, `contact_sheet`, `OUT`.
+- `cad/floor1_options.py`: Lầu 1 `STAIR`, `bedroom()`, `balcony`, `OPTIONS`, `main(ids)`. The docstring still mentions Lầu 2 (stale).
+- `cad/tret_options.py`: Trệt presets (`stair2`, `back_block`, …), `yard`, `OPTIONS` PA1–PA7, `main(ids)`, `OUT_T`.
+- `cad/mcp_call.py`: `ROOT`, `CONFIG`, `session()`, CLI.
+- `index.html`: the whole 3D app (HTML UI, CSS, module script).
+- `.omp/mcp.json`: MCP server `autocad`.
+
+## Runtime/Tooling Preferences
+- Python **3.12 pipx venv** of `autocad-mcp-pro` 1.8.0 (https://github.com/U-C4N/Autocad-MCP), installed with `pipx --python python3.12 "autocad-mcp-pro[pdf]"`. It provides `fastmcp`, `ezdxf` 1.4.5, `matplotlib`, and Pillow.
+  - System `python3` will not work.
+  - There is no requirements file. Don't add dependencies without asking.
+- MCP server `autocad` is configured in `.omp/mcp.json`:
+  - command: `~/.local/bin/autocad-mcp`
+  - `AUTOCAD_MCP_BACKEND=ezdxf`: headless; there is no AutoCAD on this Mac
+  - `ALLOWED_PATHS`: this repo only
+  - `TOOL_PACKS=core,arch`
+  - `DISCOVERY_MODE=search`: use `search_tools`, `describe_tool`, `call_tool`
+  - timeout: 120 s
+  - The server says to batch calls and to use dry-run plus `expected_revision` for edits.
+- MCP tools in use:
+  - `drawing_new`
+  - `arch_plan_from_spec`
+  - `arch_stair` (kind `u` / `straight`)
+  - `arch_catalogue_insert`
+  - `entity_create_polyline` / `line` / `circle` / `text` / `mtext`
+  - `arch_dimension_chains`
+  - `drawing_save_as`
+- 3D: plain browser and internet (jsdelivr CDN). No Node, bundler, or package manager.
+- Git: a single commit on `main` (remote `origin` = `github.com:phamtanlong/house-3d-designer`).
+  - `cad/plan_common.py`, `cad/tret_options.py` and `cad/out/tret/` are **untracked**. The working-tree `floor1_options.py` imports `plan_common`, so commit them together.
+  - Don't commit unless asked.
+
+## Testing & QA
+There are no tests, linters, formatters, type checks, or CI. Verify by generating outputs and looking at them.
+```bash
+$PY -m py_compile cad/*.py                         # syntax
+$PY cad/floor1_options.py PA1                      # regenerate; read printed areas / omitted / critique
+$PY -m ezdxf audit cad/out/PA1.dxf                 # read-only DXF integrity ("No errors found.")
+find cad/out -newer cad/plan_common.py             # outputs NOT listed predate the shared helpers
+```
+- Visual check: open `cad/out/<id>.png` and the `*_so_sanh.png` sheets. Confirm a white background, black lines, readable notes, and the layout rules (stair on the right along y, crosswise WC, corridor = stair width).
+- After a one-option iteration, rerun the script with no args so the comparison sheet matches.
+- Avoid the MCP `drawing_audit` tool for checks: it repairs and writes the file.
+- 3D, only when asked: open `index.html` and check the DevTools console. Exercise the level buttons, the toggles, and walk mode.

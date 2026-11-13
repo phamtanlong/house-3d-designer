@@ -1,0 +1,27 @@
+{
+  "comment": "Danh mục model nội thất (đã tách riêng từ Planner5D). `file` là tên file OBJ trong ../planner5d/assets/obj/. Có thể đổi `name` tuỳ ý.",
+  "models": [
+    { "id": "75",       "name": "Giường đôi",     "cat": "Giường & ghế" },
+    { "id": "s_12471",  "name": "Sofa vải",       "cat": "Giường & ghế" },
+    { "id": "s_1654",   "name": "Ghế đôn",        "cat": "Giường & ghế" },
+    { "id": "s_17479",  "name": "Tủ áo có gương", "cat": "Tủ & kệ" },
+    { "id": "s_2797",   "name": "Tủ cao",         "cat": "Tủ & kệ" },
+    { "id": "s_1068",   "name": "Giá sách",       "cat": "Tủ & kệ" },
+    { "id": "s_5296",   "name": "Tủ ngăn",        "cat": "Tủ & kệ" },
+    { "id": "s_18781",  "name": "Bàn đầu giường", "cat": "Bàn" },
+    { "id": "s_12325",  "name": "Bàn nhỏ",        "cat": "Bàn" },
+    { "id": "s_2407",   "name": "Tủ kéo",         "cat": "Tủ & kệ" },
+    { "id": "s_1761",   "name": "Tủ nhỏ",         "cat": "Tủ & kệ" },
+    { "id": "s_20636",  "name": "Bàn dài",        "cat": "Bàn" },
+    { "id": "s_6668",   "name": "Thảm lớn",       "cat": "Thảm" },
+    { "id": "238",      "name": "Thảm",           "cat": "Thảm" },
+    { "id": "228",      "name": "Thảm nhỏ",       "cat": "Thảm" },
+    { "id": "s_3933",   "name": "Đèn cây",        "cat": "Đèn & cây" },
+    { "id": "740",      "name": "Cây cảnh",       "cat": "Đèn & cây" },
+    { "id": "148",      "name": "Tranh treo",     "cat": "Trang trí" },
+    { "id": "s_5720",   "name": "Đồ trang trí",   "cat": "Trang trí" },
+    { "id": "s_5721",   "name": "Trang trí nhỏ",  "cat": "Trang trí" },
+    { "id": "122",      "name": "Cửa đi",         "cat": "Cửa" },
+    { "id": "210",      "name": "Cửa sổ",         "cat": "Cửa" }
+  ]
+}

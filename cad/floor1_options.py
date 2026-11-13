@@ -10,49 +10,12 @@ import asyncio
 import os
 import sys
 
-from mcp_call import ROOT, session
+from mcp_call import session
+from plan_common import (DOOR, GLASS, GLASS_DOOR, HIGH_WINDOW, OUT, WINDOW, Walls, back, checked, contact_sheet,
+                         draw, front, render_png)
 
-OUT = os.path.join(ROOT, "cad", "out")
-SCALE = 50
-
-# Vòng tường bao: trục cách mép ngoài 100 → tường 200 phủ 0..5000 x 0..15000.
-# Offset dọc vòng (từ (100,100), ngược chiều kim đồng hồ): mặt tiền 0..4800, tường phải 4800..19600,
-# mặt hậu 19600..24400 (x = 4900 - (off - 19600)), tường trái 24400..39200.
-EXT = {"id": "EXT", "axis": [[100, 100], [4900, 100], [4900, 14900], [100, 14900]],
-       "thickness": 200, "closed": True, "material": "brick"}
-
-DOOR = {"kind": "door"}
-GLASS_DOOR = {"kind": "window", "sill": 0, "height": 2700}
-WINDOW = {"kind": "window", "sill": 900, "height": 1400}
-HIGH_WINDOW = {"kind": "window", "sill": 1600, "height": 600}
-GLASS = {"kind": "window", "sill": 0, "height": 3200}
 # 20 bậc x 170 = 3400, mặt bậc 260; thang U = 2 vế x 10 bậc
 STAIR = {"width": 1100, "risers": 20, "riser_height": 170, "going": 260, "kind": "u"}
-
-
-def front(x0, x1, tag, kind):
-    return {"id": tag, "tag": tag, "wall": "EXT", "offset": x0 - 100, "width": x1 - x0, **kind}
-
-
-def back(x0, x1, tag, kind):
-    return {"id": tag, "tag": tag, "wall": "EXT", "offset": 19600 + (4900 - x1), "width": x1 - x0, **kind}
-
-
-class Walls:
-    """Vách ngăn 100; `op()` đặt lỗ mở theo toạ độ tuyệt đối dọc vách."""
-
-    def __init__(self):
-        self.walls, self.openings, self._start = [EXT], [], {}
-
-    def add(self, id_, a, b):
-        self.walls.append({"id": id_, "axis": [list(a), list(b)], "thickness": 100, "material": "aac"})
-        self._start[id_] = (a, 0 if a[1] == b[1] else 1)
-        return self
-
-    def op(self, wall_id, u0, u1, tag, kind):
-        a, k = self._start[wall_id]
-        self.openings.append({"id": tag, "tag": tag, "wall": wall_id, "offset": u0 - a[k], "width": u1 - u0, **kind})
-        return self
 
 
 def bedroom(y_bed_top, wardrobe_y, nightstand_low=True):
@@ -212,116 +175,27 @@ OPTIONS["PA5"] = {
 
 
 # ------------------------------------------------------------------ vẽ
-async def checked(call, tool, **args):
-    res = await call(tool, **args)
-    if isinstance(res, dict) and res.get("ok") is False:
-        raise RuntimeError(f"{tool}: {res.get('message')}")
-    return res
-
-
-async def draw(call, oid, opt):
-    await checked(call, "drawing_new", bootstrap=True)
-    spec = {
-        "sheet": {"intent": f"Lau 1 - {oid}", "sheet_size": "A3", "scale": SCALE},
-        "lang": "en",
-        "walls": opt["walls"],
-        "openings": opt["openings"],
-        "rooms": [{"id": f"R{k + 1}", "name": n, "number": f"1.{k + 1:02d}", "at": list(p)}
-                  for k, (n, p) in enumerate(opt["rooms"])],
-    }
-    plan = await checked(call, "arch_plan_from_spec", spec=spec)
-    for k, ((x, y), deg, turn) in enumerate(opt["stairs"]):
-        await checked(call, "arch_stair", stair_id=f"ST{k + 1}", start_x=x, start_y=y, direction_deg=deg,
-                      turn=turn, scale=SCALE, **STAIR)
-    for name, x, y, rot in opt["furniture"]:
-        await checked(call, "arch_catalogue_insert", name=name, x=x, y=y, rotation=rot)
-    # Ban công trước 1,2 m: lan can 2 lớp
+async def balcony(call):
+    """Ban công trước 1,2 m: lan can 2 lớp."""
     await checked(call, "entity_create_polyline", points=[[0, 0], [0, -1200], [5000, -1200], [5000, 0]], color=4)
     await checked(call, "entity_create_polyline", points=[[100, 0], [100, -1100], [4900, -1100], [4900, 0]], color=4)
     await checked(call, "entity_create_text", text="BAN CÔNG  5,8 m²", x=1700, y=-750, height=150)
-    # Giếng trời: ô trống có dấu X
-    for x0, y0, x1, y1 in opt["voids"]:
-        await checked(call, "entity_create_line", x1=x0, y1=y0, x2=x1, y2=y1, color=8, linetype="HIDDEN")
-        await checked(call, "entity_create_line", x1=x0, y1=y1, x2=x1, y2=y0, color=8, linetype="HIDDEN")
-    await checked(call, "arch_dimension_chains", sides=["left", "top"], scale=SCALE)
-    # Thuyết minh bên phải bản vẽ
-    areas = [f"  {r['room']['number']}  {r['room']['name']}: {r['room'].get('area_text', '')}" for r in plan["rooms"]]
-    lines = ([opt["title"], "", opt["idea"], "", "DIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI = giếng trời):"] + areas
-             + ["", "ƯU ĐIỂM:"] + [f"  + {p}" for p in opt["pros"]]
-             + ["", "NHƯỢC ĐIỂM:"] + [f"  - {c}" for c in opt["cons"]])
-    await checked(call, "entity_create_mtext", text="\\P".join(lines), x=6200, y=14800, width=6200, height=170)
-    return plan
-
-
-def render_png(oid, png, region=None, inches=(10.5, 14), dpi=170):
-    """Vẽ file DXF đã lưu ra PNG kiểu bản in: nền trắng, nét đen.
-
-    view_screenshot / drawing_export_pdf của MCP chỉ có nền tối và không có tuỳ chọn nền,
-    nên ảnh được vẽ bằng chính bộ vẽ ezdxf của server, cấu hình nền trắng.
-    region = (x0, y0, x1, y1) mm để chỉ vẽ một vùng.
-    """
-    import ezdxf
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from ezdxf.addons.drawing import Frontend, RenderContext
-    from ezdxf.addons.drawing.config import BackgroundPolicy, ColorPolicy, Configuration
-    from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
-
-    doc = ezdxf.readfile(os.path.join(OUT, f"{oid}.dxf"))
-    fig = plt.figure(figsize=inches)
-    ax = fig.add_axes([0.02, 0.02, 0.96, 0.96])
-    ax.set_axis_off()
-    cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.BLACK)
-    Frontend(RenderContext(doc), MatplotlibBackend(ax), config=cfg).draw_layout(doc.modelspace(), finalize=True)
-    if region:
-        ax.set_aspect("equal", adjustable="box")
-        ax.set_xlim(region[0], region[2])
-        ax.set_ylim(region[1], region[3])
-    fig.savefig(png, dpi=dpi, facecolor="white")
-    plt.close(fig)
-    return png
 
 
 async def main(ids):
     os.makedirs(OUT, exist_ok=True)
     async with session() as (client, call):
         for oid in ids:
-            plan = await draw(call, oid, OPTIONS[oid])
-            await checked(call, "drawing_save_as", path=os.path.join(OUT, f"{oid}.dxf"))
-            png = render_png(oid, os.path.join(OUT, f"{oid}.png"))
+            plan = await draw(call, OPTIONS[oid], intent=f"Lau 1 - {oid}", level=1, stair=STAIR, site=balcony,
+                              area_note="DIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI = giếng trời):")
+            dxf = os.path.join(OUT, f"{oid}.dxf")
+            await checked(call, "drawing_save_as", path=dxf)
+            png = render_png(dxf, os.path.join(OUT, f"{oid}.png"))
             rooms = {r["room"]["name"]: r["room"].get("area_text") for r in plan["rooms"]}
             print(oid, png, rooms, "omitted:", plan.get("omitted"), "critique:", plan.get("critique"), flush=True)
     if len(ids) > 1:
-        contact_sheet(ids)
-
-
-def contact_sheet(ids):
-    """Ghép mặt bằng các phương án (không kèm thuyết minh) thành 1 ảnh ngang để so sánh."""
-    from PIL import Image, ImageChops, ImageDraw, ImageFont
-
-    crops = []
-    for oid in ids:
-        path = render_png(oid, os.path.join(OUT, f"_{oid}_plan.png"), region=(-1300, -1500, 5600, 16800),
-                          inches=(5.2, 13), dpi=150)
-        im = Image.open(path).convert("RGB")
-        os.remove(path)
-        x0, y0, x1, y1 = ImageChops.invert(im).getbbox()      # bỏ lề trắng
-        crops.append(im.crop((max(0, x0 - 40), max(0, y0 - 20), min(im.width, x1 + 40), min(im.height, y1 + 20))))
-    head = 90
-    h = max(c.height for c in crops) + head
-    sheet = Image.new("RGB", (sum(c.width for c in crops), h), "white")
-    draw = ImageDraw.Draw(sheet)
-    font = ImageFont.load_default(size=56)
-    x = 0
-    for oid, c in zip(ids, crops):
-        sheet.paste(c, (x, head))
-        draw.text((x + c.width // 2, head // 2), oid, fill="black", font=font, anchor="mm")
-        x += c.width
-    path = os.path.join(OUT, "lau1_so_sanh.png")
-    sheet.save(path)
-    print("contact sheet:", path)
+        contact_sheet(ids, OUT, os.path.join(OUT, "lau1_so_sanh.png"), region=(-1300, -1500, 5600, 16800),
+                      inches=(5.2, 13))
 
 
 if __name__ == "__main__":

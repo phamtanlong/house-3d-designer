@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461355.728310185
+2461356.3914467595
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461355.728310185
+2461356.3914467595
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{27FC9D71-9863-4F6F-BA65-01659C84DBF6}
+{0B1E5867-1759-41AC-8F2A-88EBDCD8A0DE}
   9
 $VERSIONGUID
   2
-{A68F2945-AF82-4C4D-AF53-D493E9126A40}
+{15899307-566C-4A9D-993E-A971A0778DBD}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -21485,15 +21485,15 @@ AcDbMText
  40
 170.0
  41
-6200.0
+12000.0
  71
 1
   3
-PA4 - GIẾNG TRỜI LỚN GIỮA NHÀ, WC Ở MẶT HẬU\P\PPN trước + ban công | thang U + giếng trời 1,2 x 3,4 m | phòng đọc nhìn giếng trời | PN sau + WC mặt hậu\P\PDIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI = giếng trời):\P  1.01  PHÒNG NGỦ 
+PA4 - GIẾNG TRỜI LỚN GIỮA NHÀ, WC Ở MẶT HẬU\P\PPN trước + ban công | thang U + giếng trời 1,2 x 3,4 m | phòng\P     đọc nhìn giếng trời | PN sau + WC mặt hậu\P\PDIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI =\P     giếng trời):\P  1.01
   3
-2: 17.25 m²\P  1.02  SẢNH: 18.82 m²\P  1.03  G.TRỜI: 4.02 m²\P  1.04  P. ĐỌC SÁCH: 8.82 m²\P  1.05  PHÒNG NGỦ 3: 11.62 m²\P  1.06  WC: 3.85 m²\P\PƯU ĐIỂM:\P  + Giếng trời giữa thang - hành lang - phòng đọc: sáng & thoáng nhất\P  + WC có cửa sổ mặt hậ
+  PHÒNG NGỦ 2: 17.25 m²\P  1.02  SẢNH: 18.82 m²\P  1.03  G.TRỜI: 4.02 m²\P  1.04  P. ĐỌC SÁCH: 8.82 m²\P  1.05  PHÒNG NGỦ 3: 11.62 m²\P  1.06  WC: 3.85 m²\P\PƯU ĐIỂM:\P  + Giếng trời giữa thang - hành lang - phòng đọc: sáng &\P     thoáng nhất\P  + W
   1
-u, thông gió tự nhiên\P  + Phòng đọc rộng ~9 m²\P\PNHƯỢC ĐIỂM:\P  - PN3 nhỏ (3,1 m ngang)\P  - WC không chồng thẳng WC trệt hiện tại
+C có cửa sổ mặt hậu, thông gió tự nhiên\P  + Phòng đọc rộng ~9 m²\P\PNHƯỢC ĐIỂM:\P  - PN3 nhỏ (3,1 m ngang)\P  - WC không chồng thẳng WC trệt hiện tại
   0
 ENDSEC
   0
@@ -22497,7 +22497,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-10T10:28:46.306301+00:00
+1.4.5 @ 2026-11-11T02:23:41.008150+00:00
   0
 DICTIONARYVAR
   5
@@ -22509,7 +22509,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-10T10:28:46.684748+00:00
+1.4.5 @ 2026-11-11T02:23:41.370152+00:00
   0
 ENDSEC
   0

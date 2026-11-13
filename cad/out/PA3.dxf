@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461355.728298611
+2461356.391435185
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461355.728310185
+2461356.391435185
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{57119517-5F77-4175-A822-670B677376B6}
+{704D3A00-507B-4CA8-9A45-26B544C1F6E8}
   9
 $VERSIONGUID
   2
-{FFE4A3DA-EE76-4C07-863D-81282B5FF2D5}
+{7018B047-8B38-45EA-8302-F057D206048E}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -19495,15 +19495,15 @@ AcDbMText
  40
 170.0
  41
-6200.0
+12000.0
  71
 1
   3
-PA3 - THANG U XOAY NGANG\P\PPN trước + ban công | thang U chạy ngang nhà (sâu 2,2 m) | WC vuông + giếng trời | phòng đọc | PN sau\P\PDIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI = giếng trời):\P  1.01  PHÒNG NGỦ 2: 17.25 m²\P  1.02  S
+PA3 - THANG U XOAY NGANG\P\PPN trước + ban công | thang U chạy ngang nhà (sâu 2,2 m) | WC\P     vuông + giếng trời | phòng đọc | PN sau\P\PDIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI =\P     giếng trời):\P  1.01  PHÒNG NGỦ 2: 17.25 m
   3
-ẢNH: 15.73 m²\P  1.03  WC: 4.39 m²\P  1.04  G.TRỜI: 3.04 m²\P  1.05  P. ĐỌC SÁCH: 9.01 m²\P  1.06  PHÒNG NGỦ 3: 15.41 m²\P\PƯU ĐIỂM:\P  + Thang chỉ chiếm 2,2 m chiều sâu\P  + WC vuông 2,0 x 2,25 m, dễ bố trí\P  + Phòng đọc rộng hơn, nhìn ra giếng trờ
+²\P  1.02  SẢNH: 15.73 m²\P  1.03  WC: 4.39 m²\P  1.04  G.TRỜI: 3.04 m²\P  1.05  P. ĐỌC SÁCH: 9.01 m²\P  1.06  PHÒNG NGỦ 3: 15.41 m²\P\PƯU ĐIỂM:\P  + Thang chỉ chiếm 2,2 m chiều sâu\P  + WC vuông 2,0 x 2,25 m, dễ bố trí\P  + Phòng đọc rộng hơn, nhìn 
   1
-i\P\PNHƯỢC ĐIỂM:\P  - Phải đổi thang ở mọi tầng (khác mô hình 3D)\P  - Chiếu nghỉ sát tường bên, tối hơn
+ra giếng trời\P\PNHƯỢC ĐIỂM:\P  - Phải đổi thang ở mọi tầng (khác mô hình 3D)\P  - Chiếu nghỉ sát tường bên, tối hơn
   0
 ENDSEC
   0
@@ -20507,7 +20507,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-10T10:28:45.666320+00:00
+1.4.5 @ 2026-11-11T02:23:40.398169+00:00
   0
 DICTIONARYVAR
   5
@@ -20519,7 +20519,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-10T10:28:46.010261+00:00
+1.4.5 @ 2026-11-11T02:23:40.720798+00:00
   0
 ENDSEC
   0

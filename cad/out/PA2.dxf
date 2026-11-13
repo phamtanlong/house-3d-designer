@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461355.728287037
+2461356.391423611
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461355.728287037
+2461356.391435185
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{B4432161-E02D-4120-BFA5-69325E60BE9A}
+{C9FAD6A0-FEBE-45FA-BE1C-DACF304380AF}
   9
 $VERSIONGUID
   2
-{AFFEBEF6-8658-4D39-9427-CF4A51EC1008}
+{F35EB4CD-460C-4273-A414-644960DAED6E}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -20161,15 +20161,15 @@ AcDbMText
  40
 170.0
  41
-6200.0
+12000.0
  71
 1
   3
-PA2 - PHÒNG ĐỌC Ở MẶT TIỀN\P\PPhòng đọc / sinh hoạt chung + ban công phía trước | thang U & WC | PN2 giữa nhà | giếng trời | PN3 sau\P\PDIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI = giếng trời):\P  1.01  P. ĐỌC SÁCH: 12.65 m²\P  1.02
+PA2 - PHÒNG ĐỌC Ở MẶT TIỀN\P\PPhòng đọc / sinh hoạt chung + ban công phía trước | thang U &\P     WC | PN2 giữa nhà | giếng trời | PN3 sau\P\PDIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI =\P     giếng trời):\P  1.01  P. ĐỌC SÁCH: 12.6
   3
-  SẢNH: 19.39 m²\P  1.03  WC: 4.08 m²\P  1.04  PHÒNG NGỦ 2: 11.52 m²\P  1.05  GIẾNG TRỜI: 3.96 m²\P  1.06  PHÒNG NGỦ 3: 12.65 m²\P\PƯU ĐIỂM:\P  + 2 PN lùi sâu, tránh ồn và bụi mặt đường\P  + Phòng đọc rộng, sáng, có ban công\P  + Giếng trời ngang nhà
+5 m²\P  1.02  SẢNH: 19.39 m²\P  1.03  WC: 4.08 m²\P  1.04  PHÒNG NGỦ 2: 11.52 m²\P  1.05  GIẾNG TRỜI: 3.96 m²\P  1.06  PHÒNG NGỦ 3: 12.65 m²\P\PƯU ĐIỂM:\P  + 2 PN lùi sâu, tránh ồn và bụi mặt đường\P  + Phòng đọc rộng, sáng, có ban công\P  + Giếng tr
   1
- chiếu sáng cả PN2 và PN3\P\PNHƯỢC ĐIỂM:\P  - PN2 chỉ lấy sáng qua giếng trời\P  - 2 PN nhỏ hơn PA1\P  - Hành lang dài ~8 m
+ời ngang nhà chiếu sáng cả PN2 và PN3\P\PNHƯỢC ĐIỂM:\P  - PN2 chỉ lấy sáng qua giếng trời\P  - 2 PN nhỏ hơn PA1\P  - Hành lang dài ~8 m
   0
 ENDSEC
   0
@@ -21173,7 +21173,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-10T10:28:44.373858+00:00
+1.4.5 @ 2026-11-11T02:23:39.725537+00:00
   0
 DICTIONARYVAR
   5
@@ -21185,7 +21185,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-10T10:28:44.800652+00:00
+1.4.5 @ 2026-11-11T02:23:40.070047+00:00
   0
 ENDSEC
   0
