@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461373.969351852
+2461373.9755555554
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461373.969363426
+2461373.9755671294
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{E9BB7EE7-F88D-4F2B-A021-50B8EA22546C}
+{21D6E920-F5E8-4E33-BF52-C6930712D169}
   9
 $VERSIONGUID
   2
-{F6577724-0C15-4940-96E0-2C4CF4BAA3A3}
+{9224338B-8F85-4828-A316-0F19BB7706C9}
   9
 $EXTNAMES
 290
@@ -19233,17 +19233,17 @@ AcDbMText
   3
 PA7 - THANG U NGANG BẬC XOAY GỌN + WC DƯỚI GẦM THANG · LẦU 1\P\PThang BTCT vế rộng 1,1 m (bản thang nghiêng, không tựa tường,\P     giữa 2 vế để hở có lan can). Trệt: khách | thang U bậc\P     xoay dài 2,9 m, dưới vế 2 là WC 1,7 x 1,5 m | bếp + ăn\P 
   3
-    lớn 4,2 m mở thông ra thang | PN1 14,7 m² cửa sổ sau,\P     hành lang ra cửa thoát hiểm. Lầu 1: phòng đọc 17 m² + ban\P     công sâu 1,6 m (2 trụ đỡ ở góc, đứng trên sân trước) |\P     sảnh | PN2 | WC | PN3. Tum: sân thượng trước | phòng thờ\P   
+    lớn 4,2 m mở thông ra thang | PN1 14,7 m² dải trái, cửa\P     sổ sau | hành lang phải ra cửa thoát hiểm. Lầu 1: phòng\P     đọc 17 m² + ban công sâu 1,6 m (2 trụ đỡ ở góc, đứng trên\P     sân trước) | sảnh | PN2 | WC | PN3. Tum: sân thượng trước\
   3
-  (bàn thờ tựa tường sau, nhìn ra mặt tiền) | sảnh + khu\P     giặt mở ra giếng thang | sân phơi có mái lấy sáng. Các\P     phòng có cửa đóng kín để bật điều hoà.\P\PDIỆN TÍCH (thông thủy; phòng không vách tính cả thang + lối\P     đi):\P  1.01  P. Đ
+P     | phòng thờ (bàn thờ tựa tường sau, nhìn ra mặt tiền) |\P     sảnh + khu giặt mở ra giếng thang | sân phơi có mái lấy\P     sáng. Các phòng có cửa đóng kín để bật điều hoà.\P\PDIỆN TÍCH (thông thủy; phòng không vách tính cả thang + lối\P     đi
   3
-ỌC SÁCH: 17.02 m²\P  1.02  SẢNH + THANG: 19.08 m²\P  1.03  PHÒNG NGỦ 2: 12.25 m²\P  1.04  WC: 4.90 m²\P  1.05  PHÒNG NGỦ 3: 11.55 m²\P\PƯU ĐIỂM:\P  + Thang gọn (2,9 m ngang), vế rộng 1,1 m: lối đi trái rộng\P     1,7 m, thoáng\P  + WC trệt nằm gọn dư
+):\P  1.01  P. ĐỌC SÁCH: 17.02 m²\P  1.02  SẢNH + THANG: 19.08 m²\P  1.03  PHÒNG NGỦ 2: 12.25 m²\P  1.04  WC: 4.90 m²\P  1.05  PHÒNG NGỦ 3: 11.55 m²\P\PƯU ĐIỂM:\P  + Thang gọn (2,9 m ngang), vế rộng 1,1 m: lối đi trái rộng\P     1,7 m, thoáng\P  + WC
   3
-ới vế 2 (trần 2,0..3,3 m)\P  + Thang BTCT để hở: gió và ánh sáng kính mái đi từ khách qua\P     thang tới bếp\P  + Bếp + ăn và PN1 trệt rộng nhất các phương án\P  + PN1, PN3 có cửa sổ mặt hậu\P\PNHƯỢC ĐIỂM:\P  - 5 bậc xoay: phía trong hẹp, trẻ nhỏ / 
+ trệt nằm gọn dưới vế 2 (trần 2,0..3,3 m)\P  + Thang BTCT để hở: gió và ánh sáng kính mái đi từ khách qua\P     thang tới bếp\P  + Cửa thoát hiểm ở góc sau phải: gió vào đi chéo qua bếp +\P     bàn ăn tới thang và mặt tiền\P  + Bếp + ăn và PN1 trệt r
   3
-người già phải đi\P     phía tường\P  - Bậc đầu ở x 1,88 m (sát giữa nhà)\P  - WC trệt và WC lầu 1 không chồng nhau (2 trục ống)\P  - WC trệt mở ra lối đi gần phòng khách\P  - Khách + bếp trệt thông lên sảnh lầu 1 qua lỗ thang: điều\P     hoà khu này
+ộng nhất các phương án\P  + PN1, PN3 có cửa sổ mặt hậu\P\PNHƯỢC ĐIỂM:\P  - 5 bậc xoay: phía trong hẹp, trẻ nhỏ / người già phải đi\P     phía tường\P  - Bậc đầu ở x 1,88 m (sát giữa nhà)\P  - WC trệt và WC lầu 1 không chồng nhau (2 trục ống)\P  - WC 
   1
- hao hơn phòng kín
+trệt mở ra lối đi gần phòng khách\P  - Khách + bếp trệt thông lên sảnh lầu 1 qua lỗ thang: điều\P     hoà khu này hao hơn phòng kín
   0
 ENDSEC
   0
@@ -20247,7 +20247,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-28T16:15:52.708479+00:00
+1.4.5 @ 2026-11-28T16:24:48.657383+00:00
   0
 DICTIONARYVAR
   5
@@ -20259,7 +20259,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-28T16:15:53.157684+00:00
+1.4.5 @ 2026-11-28T16:24:49.120915+00:00
   0
 ENDSEC
   0
