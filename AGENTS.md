@@ -39,13 +39,18 @@ This repo holds the design for a Vietnamese tube house (nhà ống) 5 × 15 m. I
 
 ### Current status
 - **Next:** user feedback on the new Trệt PA1–PA7, then redraw Lầu 1 under the layout rules (stair hole must match the chosen Trệt stair), then Tum. No Lầu 2.
-- **Lầu 1:** PA1–PA5 drawn (`cad/out/`). Waiting for user feedback; the user has not chosen yet.
+- **Lầu 1:** PA1–PA5 drawn (`cad/out/`) before the layout rules. PA6 (2026-11-27) is the first Lầu 1 option under the rules. Waiting for user feedback; the user has not chosen yet.
   - PA1 (like 3D): front bedroom + balcony | U-stair + WC (1.2 m wide) in the middle | reading room beside the lightwell | back bedroom
   - PA2: reading room at the front + balcony; bedrooms in the middle (lit only via the lightwell) and at the back
   - PA3: U-stair rotated across the width (2.2 m deep), square WC 2.0×2.25, larger reading room
   - PA4: big lightwell between stair, corridor and reading room; WC at the back facade with a window; small back bedroom
   - PA5: open reading room (library) off the corridor; back bedroom with a rear loggia
   - PA2, PA3 and PA4 move the stair or WC, so choosing one affects all other floors.
+  - PA6 (user, 2026-11-27: "phòng đọc bao quanh cầu thang"): same stair/back zone as 3D, but PN2 moves to the front (window + glass door to the balcony, 14.7 m²) and the reading room is an open L around the stair (front band y 3.5–5.65 full width + left band x 0.2–2.02 beside the corridor), lit by the stair skylight. The winder stair is hand-drawn by `winder_stair()` (`arch_stair` has no winders); `draw()` takes `lines` (open polylines) and each option may set `area_note`.
+  - **PA6 3D lives in `pa6.html`**, a full copy of `index.html`. It differs only in: the title and `.sub`; the LẦU 1 block (`zr = 3.45`, `stairs(…, true)` adds the rail facing the reading room); and the **widened light well** (user, 2026-11-27), which touches `TUM_VOID`/`WELL_HOLE` in KÍCH THƯỚC, the TUM slab, rails, floors and laundry basket, the MÁI hole/skylight/water tank (moved to x 0.25–1.85), `holeBeam(g, y, x)` in KẾT CẤU and the `skyLight` position in NẮNG THẬT.
+    - Widened light well: the tum slab hole and the roof skylight cover the stair plus the 1 m corridor beside it (`WELL_HOLE` x 2.02–4.8, z 5.65–10.25). On Tum that corridor strip is **left open** (`TUM_VOID`, z 5.65–9.25; user rejected a glass floor) with glass rails along its left edge and in front of the stair-arrival landing (the last 1 m stays concrete). Tum circulation from the landing to the phòng thờ goes through the khu giặt (≈ 1.1 m clear between the sink counter and the rail; the basket sits against the left wall).
+    - Measured with the same raycast method (CIE overcast daylight factor at 0.75 m, no reflections), before → after: reading room front band 0.8 → 2.1 %, left band 0.04 → 2.3 %, corridor 1.8 → 7.1 %, tum laundry 2.2 → 8.9 %. (A glass floor instead of the void gave 1.6 / 1.3 / 4.7 %.)
+    - Every other change (Trệt, UI, other shared code) must be made in both files. It shares the `localStorage` keys with `index.html`.
 - **Trệt:** PA1–PA7 redrawn under the layout rules (`cad/out/tret/`, 2026-11-13). Waiting for user feedback. Old PA1–PA10 are gone (PA8–PA10 outputs deleted).
   - Every option has the 5 m front yard: car on the left, kids' play area on the right, sliding gate.
   - Default stair = `stair2(y0)`: 2 straight flights in line (10 + 10 risers × 180, landing 1.0 m), 1000 wide, 5680 long, rising toward the back.
@@ -79,11 +84,46 @@ This repo holds the design for a Vietnamese tube house (nhà ống) 5 × 15 m. I
     - Toggle **"Cột, dầm BTCT"** (`#tFrame` ↔ `state.frame`, **default unticked/hidden**, user 2026-11-13): every column/beam mesh is collected in `frame` and shown/hidden in `applyState`. New structural members must go through `rc()` in KẾT CẤU BTCT so the toggle covers them.
   - **No door leaves on rooms** (user, 2026-11-13): bedroom and phòng thờ openings are `kind: 'open'`. Door leaves remain only on the WCs, the back emergency exit and the sân phơi door.
   - Visual features: procedural textures, dark edge outlines, the section toggle, walk mode.
+  - **Modern / youthful look** (user, 2026-11-13):
+    - Palette in `M`: warm-white walls; accent paint panels (`paintSage/Terra/Blue/Blush`) behind beds, in the reading room and as the navy TV wall; light oak floors and furniture; 800×800 light tiles; terrazzo stair; mint WC tiles; subway-tile backsplash/shower; white lacquer + sage/navy cabinets; quartz tops; matte black metal; brass accents.
+    - Patterned textures: `lattice()` rugs, `painting()` abstract art.
+  - **Decor helpers** (section `Trang trí, đèn`):
+    - Furniture and finishes: `plant(kind 'bush'|'tall'|'snake', pot)`, `art`, `panel` (accent paint/tiles 2 mm off a wall, in `s`), `rug`, `curtain`, `wardrobe`, `bedroomSet` (shared by PN1/PN2/PN3).
+    - Small objects: `vase`, `bookStack`, `plates`, `fruitBowl`.
+    - Lights: `pendant`, `ceilingLight`, `tableLamp`, `floorLamp`.
+    - `chair(…, seat)`, `bed(…, headM, throwM)` and `sofa(…, m)` were rebuilt with legs, cushions, pillows and throws.
+    - Rooms are fully furnished: living (curtains, mirror, rug, sofa + pillows, round coffee table, slatted TV wall, art, plants), dining (plates, fruit, 2 pendants), full kitchen (fridge, sink + tap, cooktop + pot + kettle, hood, board, knife block, LED strip), reading room (desk items, wall shelves, roller blind), bedrooms, WC (vanity, vessel basin, round LED mirror, towel), altar extras, laundry, terrace bistro set, outdoor lights.
+  - **Stair rail**: `stairs(g, y0, H, front)` with `front = true` (Trệt only) adds the outer rail on the first flight facing the living room (bars every 11 cm plus a sloped handrail to the right wall). It also adds LED step lights on the long-flight wall.
+  - **Day / night** (`#timeBtns`, `state.night`, persisted):
+    - `applyTime()`, called from `applyState`, switches sky/fog colour, hemisphere/sun (moon) intensity and colour, env intensity and exposure (`TIME` presets).
+    - It also toggles `lamps` (PointLights made by `lampAt`, no shadows, attached to the floor's root via `lroot`) and the emissive `glows` materials (`M.bulb/shade/led/altarLamp`).
+    - **Performance rule:** lamps are `visible = false` by day, and only about 12 real PointLights exist (living ceiling + floor lamp, dining pendant, stair ×2, 3 bedroom ceilings, reading, sinh hoạt floor lamp, phòng thờ, laundry, entrance). Every other fixture is glow-only (`light = 0`). Before adding another `lampAt`, consider glow-only.
   - Display toggles (user, 2026-11-13): defaults are "Bỏ 2 tường bên" + "Nội thất" ticked; "Nhà hàng xóm 2 bên", "Tên phòng" and "Cột, dầm BTCT" unticked.
-    - The user's choices persist in `localStorage['nha-ong-5x15:hien-thi']`, a JSON object of the 5 booleans.
+    - The user's choices persist in `localStorage['nha-ong-5x15:hien-thi']`, a JSON object of the 6 toggle booleans (incl. `sun`) plus `night` (`SAVED_KEYS`).
     - The `TOGGLES` map (checkbox id → `state` key) drives loading, the `onchange` bindings, the checkbox sync and saving in `applyState`.
     - Saving is skipped while walking, because walk mode temporarily forces `section` off.
     - To add a display toggle: add the checkbox, a `state` default and a `TOGGLES` entry.
+  - **Sun study** ("Nắng thật theo giờ", `#tSun` ↔ `state.sun`, section `NẮNG THẬT`, in both `index.html` and `pa6.html`; user, 2026-11-27):
+    - Site facts from the user: **Đà Nẵng, façade (z < 0) faces Southeast**, both neighbours as tall as the house (`neighborL/R` now 10.4 m), a wall as tall as the house 2 m behind the back facade (`backWall`, shown only in sun mode), open in front.
+    - `sunPos()` = NOAA formula, UTC+7, the 21st of the chosen month; `sunDir()` maps compass → model with +x = the right-hand side seen from the street (as in the 2D plans). Note: the 3D geometry is a mirror image of the 2D plans (from the street the stair appears on the left in 3D); the mapping keeps shadows correct relative to the plans.
+    - Hidden parts (upper levels, roof, section walls, neighbours, back wall) still cast shadows: `ghostHidden()` makes them visible with the `GHOST` material (no colour/depth writes, shadow map only). `buildSurfaces` skips ghosted meshes (`userData.mat`).
+    - `applySunLight()` drives the sun (shadow map 4096, frustum ±15 while on), a weaker hemisphere/env fill, and two shadow-casting `SpotLight`s that roughly stand in for diffuse sky: `skyLight` under the stair skylight and `frontSky` in front of the façade. No inter-reflection.
+    - UI: hour slider 5:00–18:30, month select, city, façade direction, "▶ Cả ngày" animation (1 h/s). Params persist in `localStorage['nha-ong-5x15:nang']`. Pressing Ban ngày/Ban đêm turns sun mode off.
+    - Daylight analysis done for PA6 (2026-11-27, throwaway raycast script, CIE overcast daylight factor at 0.75 m, glass τ 0.7, no reflections): reading room front band 0.8 %, left band 0.04 %, corridor 1.8 %; widening the tum slab hole + skylight over the 1 m corridor beside the stair (x 2.02–3.02, z 5.65–9.25) → 1.8 % / 2.1 % / 6.2 % (glass floor instead of a void: 1.6 % / 1.6 %); open/glass treads change < 0.2 %. Direct sun on the reading room is ≈ 0 h all year; back rooms get no direct sun (back wall).
+  - **Mobile** (user, 2026-11-13):
+    - `TOUCH = matchMedia('(pointer: coarse)')` adds `body.touch` and caps the pixel ratio at 1.5.
+    - Screens ≤ 760 px start with both panels collapsed; `#uiMin` collapses `#ui`, and `#info` sits bottom-right.
+    - Safe-area insets are respected. The viewport meta blocks page zoom.
+    - Orbit gestures come from OrbitControls: 1 finger rotates (or pans via `#dragBtns`), 2 fingers pinch-zoom and pan.
+    - Walk mode on touch:
+      - `#walkJoy` virtual joystick, bottom-left; `walk.joy` gives direction and push strength, full push = run.
+      - 1-finger drag looks around; 2-finger pinch changes FOV; double-tap a floor teleports. All of this is in the `pointers` map handlers.
+      - The keyboard pad and `#ui` are hidden; `#walkHud` moves top-right.
+    - `.kb` / `.tc` hint lines switch between keyboard and touch help.
+    - `#fsBtn` "Toàn màn hình" uses the Fullscreen API (+ `webkit` prefix). iPhone Safari has no element fullscreen, so the button explains "Thêm vào MH chính" instead (apple-mobile-web-app meta tags are set).
+    - Tested with Chromium iPhone 13 emulation by dispatching synthetic PointerEvents: joystick, look drag, pinch and double-tap all worked.
+  - **LAN hosting for phone tests:** serve only the page, never the repo (it contains `.git`): `ln -sf "$PWD/index.html" /tmp/nha-ong-web/index.html` then `/usr/bin/python3 -m http.server 8080 --bind 0.0.0.0 --directory /tmp/nha-ong-web`. Open `http://<ipconfig getifaddr en0>:8080/`. The macOS firewall (stealth mode) blocks Homebrew `python3`; the Apple-signed `/usr/bin/python3` is allowed automatically. The phone needs internet for the three.js CDN.
+  - Browser testing: in omp's hidden headless browsers (WebKit and Chromium) `requestAnimationFrame` never fires, so the page's loop stops after ~34 frames and `tab.screenshot()` times out. A `headed: true` WebKit window works only while it is really on screen. Otherwise drive state and checks through a throwaway copy that exposes `window.__dbg`, calling `renderer.render` / `walkStep` manually.
 
 ## Architecture & Data Flow
 

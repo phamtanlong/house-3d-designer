@@ -87,6 +87,8 @@ async def draw(call, opt, *, intent, level, stair, area_note, site=None):
         await checked(call, "entity_create_line", x1=x0, y1=y1, x2=x1, y2=y0, color=8, linetype="HIDDEN")
     for pts in opt.get("outlines", []):
         await checked(call, "entity_create_polyline", points=[list(p) for p in pts], closed=True)
+    for pts in opt.get("lines", []):
+        await checked(call, "entity_create_polyline", points=[list(p) for p in pts], closed=False)
     for text, (x, y) in opt.get("labels", []):
         await checked(call, "entity_create_text", text=text, x=x, y=y, height=130)
     await checked(call, "arch_dimension_chains", sides=["left", "top"], scale=SCALE)

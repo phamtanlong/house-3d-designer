@@ -173,6 +173,80 @@ OPTIONS["PA5"] = {
         ("double_bed", 200, 13000, -90), ("nightstand", 200, 13500, -90), ("wardrobe", 4800, 12000, 90)],
 }
 
+# ------------------------------------------------------------------ PA6
+# Theo quy tắc bố trí + lưới của bản 3D: thang 3 vế sát tường phải (x 3020..4800, y 5650..10250), hành lang
+# x 2020..3020 cạnh thang; khối sau như backBedroom() (PN3 + hành lang trái 1 m + WC ngang sát mặt hậu).
+X_ST, X_LF, X_R, Y_ST0, Y_ST1, G = 3020, 3800, 4800, 5650, 10250, 260
+
+
+def winder_stair():
+    """Thang như `stairs()` trong index.html: 4 bậc ngang → bậc chéo góc → 11 bậc dọc → bậc chéo → 4 bậc ngang
+    (21 bậc, mặt bậc 260, vế 1000). arch_stair không vẽ được bậc chéo nên vẽ tay: mặt bậc (đa giác kín),
+    lan can phía phòng đọc, đường đi + mũi tên. Trả về (outlines, lines, labels)."""
+    yb, yc = Y_ST0 + 1000, Y_ST1 - 1000
+
+    def rect(x0, x1, y0, y1):
+        return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+    treads = [rect(X_ST + k * G, X_ST + (k + 1) * G, Y_ST0, yb) for k in range(3)]
+    treads += [[(X_LF, Y_ST0), (X_R, Y_ST0), (X_LF, yb)], [(X_R, Y_ST0), (X_R, yb), (X_LF, yb)]]
+    treads += [rect(X_LF, X_R, yb + k * G, yb + (k + 1) * G) for k in range(10)]
+    treads += [[(X_LF, yc), (X_R, yc), (X_R, Y_ST1)], [(X_LF, yc), (X_R, Y_ST1), (X_LF, Y_ST1)]]
+    treads += [rect(X_LF - (k + 1) * G, X_LF - k * G, yc, Y_ST1) for k in range(3)]
+    rails = [rect(X_ST, X_ST + 40, yb, yc), rect(X_ST, X_R, Y_ST0 - 40, Y_ST0)]
+    ym0, ym1, xm = (Y_ST0 + yb) / 2, (yc + Y_ST1) / 2, (X_LF + X_R) / 2
+    walk = [[(X_ST + 80, ym0), (xm, ym0), (xm, ym1), (X_ST + 130, ym1)],
+            [(X_ST + 310, ym1 - 100), (X_ST + 130, ym1), (X_ST + 310, ym1 + 100)]]
+    return treads + rails, walk, [("LÊN", (X_ST + 60, ym0 + 120)), ("XUỐNG", (X_ST + 40, yc + 110))]
+
+
+S_OUT, S_LINES, S_LABELS = winder_stair()
+w = (Walls()
+     .add("PN2", (100, 3450), (4900, 3450)).op("PN2", 1000, 1950, "K1", HIGH_WINDOW).op("PN2", 2120, 2920, "D1", DOOR)
+     .op("PN2", 3200, 4600, "K2", HIGH_WINDOW)
+     .add("ST_BK", (1250, 10300), (4900, 10300)).op("ST_BK", 1600, 2800, "K3", HIGH_WINDOW)
+     .op("ST_BK", 3200, 4600, "K4", HIGH_WINDOW)
+     .add("PN3_L", (1250, 10300), (1250, 13750)).op("PN3_L", 10500, 11250, "D2", DOOR)
+     .add("PN3_B", (1250, 13750), (4900, 13750)).op("PN3_B", 1450, 2100, "K5", HIGH_WINDOW)
+     .add("WC_L", (2250, 13750), (2250, 14900)).op("WC_L", 13850, 14550, "D3", DOOR))
+OPTIONS["PA6"] = {
+    "title": "PA6 - PHÒNG ĐỌC BAO QUANH CẦU THANG",
+    "idea": "PN2 ra mặt tiền + ban công | phòng đọc chữ L ôm mặt trước + bên trái cầu thang, mở thẳng ra lỗ thang "
+            "(giếng trời kính trên mái) | PN3 + WC ngang phía sau như 3D",
+    "area_note": "DIỆN TÍCH (thông thủy; P. ĐỌC SÁCH gồm cả thang + hành lang 1 m + hành lang sau):",
+    "pros": ["Khu đọc ~16 m² (dải trước thang 4,6 x 2,1 + dải trái 1,8 x 3,6; chưa kể lối đi 1 m cạnh thang), "
+             "gấp ~2 lần phòng đọc 8,7 m² hiện tại",
+             "Ánh sáng giếng trời trên lỗ thang rọi thẳng xuống khu đọc suốt ngày, dịu, không chói nắng / ồn từ đường",
+             "PN2 có cửa sổ + cửa kính ra ban công (bản 3D hiện tại PN2 không có cửa sổ), ô kính cao chia sáng "
+             "cho phòng đọc",
+             "Thang, WC, PN3 giữ nguyên lưới 3D: không ảnh hưởng trệt / tum"],
+    "cons": ["Phòng đọc là không gian mở, lối lên tum / xuống trệt đi ngang qua; tiếng ồn trệt vọng lên lỗ thang",
+             "Không có cửa sổ trực tiếp: góc trước bên trái tối hơn sát lỗ thang; tối / mưa phải bật đèn",
+             "Ban công thuộc PN2, phòng đọc mất view ra đường",
+             "Cần lan can 2 phía lỗ thang (mặt trước vế đầu + mép giếng thang)"],
+    "walls": w.walls,
+    "openings": w.openings + [front(900, 2400, "C1", GLASS_DOOR), front(3000, 4500, "C2", WINDOW),
+                              back(400, 1200, "S1", WINDOW), back(1350, 2050, "S2", WINDOW),
+                              back(3250, 3850, "S3", HIGH_WINDOW)],
+    "stairs": [],
+    "outlines": S_OUT,
+    "lines": S_LINES,
+    "rooms": [("PHÒNG NGỦ 2", (1000, 1400)), ("P. ĐỌC SÁCH", (2100, 5300)), ("PHÒNG NGỦ 3", (1950, 13400)),
+              ("WC", (2330, 14150))],
+    "labels": S_LABELS + [("HÀNH LANG", (300, 14250))],
+    "voids": [(X_ST + 40, Y_ST0 + 1000, X_LF, Y_ST1 - 1000)],
+    "furniture": [
+        ("double_bed", 4800, 1000, 90), ("nightstand", 4800, 500, 90), ("nightstand", 4800, 2600, 90),
+        ("wardrobe", 200, 3350, -90),
+        ("dining_table_4", 350, 3700, 0), ("desk", 3300, 3500, 0), ("chair", 4250, 4650, 180),
+        ("bookshelf", 200, 6500, -90), ("bookshelf", 200, 7300, -90), ("bookshelf", 200, 8100, -90),
+        ("bookshelf", 200, 8900, -90),
+        ("armchair", 700, 6000, 0), ("coffee_table", 600, 7050, 0), ("armchair", 1600, 8700, 180),
+        ("double_bed", 4800, 11250, 90), ("nightstand", 4800, 10750, 90), ("nightstand", 4800, 12850, 90),
+        ("wardrobe", 1300, 12500, -90), ("wardrobe", 1300, 13700, -90),
+        ("wall_basin", 2950, 14800, 180), ("shower_tray", 3950, 14800, 180), ("wc", 4800, 14080, 90)],
+}
+
 
 # ------------------------------------------------------------------ vẽ
 async def balcony(call):
@@ -187,7 +261,8 @@ async def main(ids):
     async with session() as (client, call):
         for oid in ids:
             plan = await draw(call, OPTIONS[oid], intent=f"Lau 1 - {oid}", level=1, stair=STAIR, site=balcony,
-                              area_note="DIỆN TÍCH (thông thủy; SẢNH gồm cả thang + hành lang; G.TRỜI = giếng trời):")
+                              area_note=OPTIONS[oid].get("area_note", "DIỆN TÍCH (thông thủy; SẢNH gồm cả thang + "
+                                                         "hành lang; G.TRỜI = giếng trời):"))
             dxf = os.path.join(OUT, f"{oid}.dxf")
             await checked(call, "drawing_save_as", path=dxf)
             png = render_png(dxf, os.path.join(OUT, f"{oid}.png"))
