@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461373.9755439814
+2461373.983564815
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461373.9755555554
+2461373.983576389
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{A40F3452-3918-404B-8F6C-12AC0F87072D}
+{39739491-C23E-43A9-9D4D-B48D89A3E043}
   9
 $VERSIONGUID
   2
-{88905F5A-7CBB-4381-A5DE-2D27D2F014BB}
+{0F1F7BE7-9E7F-46DF-A9A6-3C1EE6E70D69}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -17309,17 +17309,19 @@ AcDbMText
   3
 PA7 - THANG U NGANG BẬC XOAY GỌN + WC DƯỚI GẦM THANG · TRỆT\P\PThang BTCT vế rộng 1,1 m (bản thang nghiêng, không tựa tường,\P     giữa 2 vế để hở có lan can). Trệt: khách | thang U bậc\P     xoay dài 2,9 m, dưới vế 2 là WC 1,7 x 1,5 m | bếp + ăn\P  
   3
-   lớn 4,2 m mở thông ra thang | PN1 14,7 m² dải trái, cửa\P     sổ sau | hành lang phải ra cửa thoát hiểm. Lầu 1: phòng\P     đọc 17 m² + ban công sâu 1,6 m (2 trụ đỡ ở góc, đứng trên\P     sân trước) | sảnh | PN2 | WC | PN3. Tum: sân thượng trước\P
+   lớn 4,2 m mở thông ra thang | PN1 14,7 m² dải trái, cửa\P     sổ sau | hành lang phải ra cửa thoát hiểm. Lầu 1: PN2 17\P     m² + ban công sâu 1,6 m (2 trụ đỡ ở góc, đứng trên sân\P     trước) | sảnh | phòng đọc 12,25 m² sau vách kính suốt\P     t
   3
-     | phòng thờ (bàn thờ tựa tường sau, nhìn ra mặt tiền) |\P     sảnh + khu giặt mở ra giếng thang | sân phơi có mái lấy\P     sáng. Các phòng có cửa đóng kín để bật điều hoà.\P\PDIỆN TÍCH (thông thủy; phòng không vách tính cả thang + lối\P     đi)
+rần giáp giếng thang | WC | PN3. Tum: sân thượng trước |\P     phòng thờ (bàn thờ tựa tường sau, nhìn ra mặt tiền) |\P     sảnh + khu giặt mở ra giếng thang | sân phơi có mái lấy\P     sáng. Các phòng có cửa đóng kín để bật điều hoà.\P\PDIỆN TÍCH (th
   3
-:\P  0.01  KHÁCH + ĂN + BẾP: 48.42 m²\P  0.02  WC: 2.58 m²\P  0.03  PHÒNG NGỦ 1: 14.70 m²\P\PƯU ĐIỂM:\P  + Thang gọn (2,9 m ngang), vế rộng 1,1 m: lối đi trái rộng\P     1,7 m, thoáng\P  + WC trệt nằm gọn dưới vế 2 (trần 2,0..3,3 m)\P  + Thang BTCT đ
+ông thủy; phòng không vách tính cả thang + lối\P     đi):\P  0.01  KHÁCH + ĂN + BẾP: 48.42 m²\P  0.02  WC: 2.58 m²\P  0.03  PHÒNG NGỦ 1: 14.70 m²\P\PƯU ĐIỂM:\P  + Thang gọn (2,9 m ngang), vế rộng 1,1 m: lối đi trái rộng\P     1,7 m, thoáng\P  + WC tr
   3
-ể hở: gió và ánh sáng kính mái đi từ khách qua\P     thang tới bếp\P  + Cửa thoát hiểm ở góc sau phải: gió vào đi chéo qua bếp +\P     bàn ăn tới thang và mặt tiền\P  + Bếp + ăn và PN1 trệt rộng nhất các phương án\P  + PN1, PN3 có cửa sổ mặt hậu\P\PN
+ệt nằm gọn dưới vế 2 (trần 2,0..3,3 m)\P  + Thang BTCT để hở: gió và ánh sáng kính mái đi từ khách qua\P     thang tới bếp\P  + Cửa thoát hiểm ở góc sau phải: gió vào đi chéo qua bếp +\P     bàn ăn tới thang và mặt tiền\P  + Bếp + ăn và PN1 trệt rộng
   3
-HƯỢC ĐIỂM:\P  - 5 bậc xoay: phía trong hẹp, trẻ nhỏ / người già phải đi\P     phía tường\P  - Bậc đầu ở x 1,88 m (sát giữa nhà)\P  - WC trệt và WC lầu 1 không chồng nhau (2 trục ống)\P  - WC trệt mở ra lối đi gần phòng khách\P  - Khách + bếp trệt thô
+ nhất các phương án\P  + PN1, PN3 có cửa sổ mặt hậu; PN2 ra ban công\P  + Phòng đọc giữa nhà lấy sáng kính mái qua vách kính giếng\P     thang, vẫn đóng kín để bật điều hoà\P\PNHƯỢC ĐIỂM:\P  - 5 bậc xoay: phía trong hẹp, trẻ nhỏ / người già phải đi\P
+  3
+     phía tường\P  - Bậc đầu ở x 1,88 m (sát giữa nhà)\P  - WC trệt và WC lầu 1 không chồng nhau (2 trục ống)\P  - WC trệt mở ra lối đi gần phòng khách\P  - Khách + bếp trệt thông lên sảnh lầu 1 qua lỗ thang: điều\P     hoà khu này hao hơn phòng kín\
   1
-ng lên sảnh lầu 1 qua lỗ thang: điều\P     hoà khu này hao hơn phòng kín
+P  - Phòng đọc không có cửa sổ ra ngoài: sáng gián tiếp qua\P     giếng thang, thông gió nhờ điều hoà / quạt hút
   0
 ENDSEC
   0
@@ -18323,7 +18325,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-28T16:24:47.704762+00:00
+1.4.5 @ 2026-11-28T16:36:20.654470+00:00
   0
 DICTIONARYVAR
   5
@@ -18335,7 +18337,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-28T16:24:48.112058+00:00
+1.4.5 @ 2026-11-28T16:36:21.092299+00:00
   0
 ENDSEC
   0

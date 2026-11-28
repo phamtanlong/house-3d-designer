@@ -487,27 +487,34 @@ T = floor(w, [front(500, 4500, "C1", SHOPFRONT)] + ops, [("KHÁCH + ĂN + BẾP"
              put("fridge", 200, 9850, "N"), put("kitchen_counter", 900, 9900, "N")]   # sau dãy bếp phải trống tới hành lang
           + furn,
           lab + [("BẾP + ĂN", (1600, 9700)), ("2 TRỤ ĐỠ BAN CÔNG", (2300, -1300))], outlines=COLS)
-w = Walls()
-ops1, f1 = reading_big(w, 3950)
-w.add("STB", (1250, 6350), (4900, 6350)).op("STB", 2200, 4600, "K1", HIGH_WINDOW)
+# Lầu 1: PN2 hết mặt tiền (ban công) | sảnh thang | phòng đọc giữa nhà sau vách kính suốt trần giáp giếng thang
+w = Walls().add("DOC", (100, 3950), (4900, 3950)).op("DOC", 950, 1750, "D1", DOOR)
+ops1 = [front(500, 3000, "C1", WINDOW), front(3300, 4500, "C2", GLASS_DOOR)]
+w.add("STB", (1250, 6350), (4900, 6350)).op("STB", 1300, 4800, "VK", GLASS)
 w.add("PN2L", (1250, 6350), (1250, 9950)).op("PN2L", 6500, 7300, "D2", DOOR)
-ops, rooms, furn, lab = bz_window(w, 9950, 1)       # PN2 + 0,3 m, PN3 + 0,3 m
-L1 = floor(w, ops1 + ops, [("P. ĐỌC SÁCH", (1500, 3650)), ("SẢNH + THANG", (250, 8200)),
-                           ("PHÒNG NGỦ 2", (1450, 8300))] + rooms,
-           f1 + bed_e(8150) + [put("wardrobe", 1300, 8550, "W")] + furn, lab)
+ops, rooms, furn, lab = bz_window(w, 9950, 1)       # phòng đọc + 0,3 m, PN3 + 0,3 m
+L1 = floor(w, ops1 + ops, [("PHÒNG NGỦ 2", (2500, 3550)), ("SẢNH + THANG", (250, 8200)),
+                           ("P. ĐỌC SÁCH", (2300, 9050))] + rooms,
+           [put("double_bed", 200, 1500, "W"), put("nightstand", 200, 1000, "W"), put("nightstand", 200, 3100, "W"),
+            put("wardrobe", 4200, 1600, "E"),
+            put("desk", 4100, 6900, "E"), put("chair", 3500, 7350, "W"), put("armchair", 1300, 7700, "W"),
+            put("bookshelf", 1500, 9600, "N"), put("bookshelf", 2300, 9600, "N"), put("bookshelf", 3100, 9600, "N")]
+           + furn, lab)
 option("PA7", "THANG U NGANG BẬC XOAY GỌN + WC DƯỚI GẦM THANG", S,
        "Thang BTCT vế rộng 1,1 m (bản thang nghiêng, không tựa tường, giữa 2 vế để hở có lan can). Trệt: khách | thang "
        "U bậc xoay dài 2,9 m, dưới vế 2 là WC 1,7 x 1,5 m | bếp + ăn lớn 4,2 m mở thông ra thang | PN1 14,7 m² dải trái, cửa "
-       "sổ sau | hành lang phải ra cửa thoát hiểm. Lầu 1: phòng đọc 17 m² + ban công sâu 1,6 m (2 trụ đỡ ở góc, đứng trên sân trước) | sảnh | "
-       "PN2 | WC | PN3. Tum: sân thượng trước | phòng thờ (bàn thờ tựa tường sau, nhìn ra mặt tiền) | sảnh + khu giặt mở ra "
+       "sổ sau | hành lang phải ra cửa thoát hiểm. Lầu 1: PN2 17 m² + ban công sâu 1,6 m (2 trụ đỡ ở góc, đứng trên sân trước) | "
+       "sảnh | phòng đọc 12,25 m² sau vách kính suốt trần giáp giếng thang | WC | PN3. Tum: sân thượng trước | phòng thờ (bàn thờ tựa tường sau, nhìn ra mặt tiền) | sảnh + khu giặt mở ra "
        "giếng thang | sân phơi có mái lấy sáng. Các phòng có cửa đóng kín để bật điều hoà.",
        ["Thang gọn (2,9 m ngang), vế rộng 1,1 m: lối đi trái rộng 1,7 m, thoáng", "WC trệt nằm gọn dưới vế 2 (trần 2,0..3,3 m)",
         "Thang BTCT để hở: gió và ánh sáng kính mái đi từ khách qua thang tới bếp",
         "Cửa thoát hiểm ở góc sau phải: gió vào đi chéo qua bếp + bàn ăn tới thang và mặt tiền", "Bếp + ăn và PN1 trệt rộng nhất các "
-        "phương án", "PN1, PN3 có cửa sổ mặt hậu"],
+        "phương án", "PN1, PN3 có cửa sổ mặt hậu; PN2 ra ban công",
+        "Phòng đọc giữa nhà lấy sáng kính mái qua vách kính giếng thang, vẫn đóng kín để bật điều hoà"],
        ["5 bậc xoay: phía trong hẹp, trẻ nhỏ / người già phải đi phía tường", "Bậc đầu ở x 1,88 m (sát giữa nhà)",
         "WC trệt và WC lầu 1 không chồng nhau (2 trục ống)", "WC trệt mở ra lối đi gần phòng khách",
-        "Khách + bếp trệt thông lên sảnh lầu 1 qua lỗ thang: điều hoà khu này hao hơn phòng kín"],
+        "Khách + bếp trệt thông lên sảnh lầu 1 qua lỗ thang: điều hoà khu này hao hơn phòng kín",
+        "Phòng đọc không có cửa sổ ra ngoài: sáng gián tiếp qua giếng thang, thông gió nhờ điều hoà / quạt hút"],
        T, L1)
 # Tum (chủ nhà chọn PA7, 2026-11-28): sân thượng trước | phòng thờ | sảnh + khu giặt mở (không vách) | sân phơi.
 # Phần có mái y 400..8650 (dời ra trước 0,6 m theo thang); trước và sau là sân trên mái, lan can 1,0 / 1,1 m.

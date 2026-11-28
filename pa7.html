@@ -1128,8 +1128,9 @@ function balcony(lv, B = BAL) {
 }
 
 // ================== LẦU 1 ==================
-// Phòng đọc sách hết mặt tiền (cửa kính ra ban công) | sảnh thang bên trái | phòng ngủ 2 | WC ngang | phòng ngủ 3;
-// hành lang trái 1 m từ sảnh thang ra mặt hậu. WC lầu không chồng lên WC trệt (WC trệt nằm dưới thang).
+// Phòng ngủ 2 hết mặt tiền (cửa kính ra ban công) | sảnh thang bên trái | phòng đọc sách (vách kính suốt trần giáp giếng
+// thang lấy sáng kính mái) | WC ngang | phòng ngủ 3; hành lang trái 1 m từ sảnh thang ra mặt hậu.
+// WC lầu không chồng lên WC trệt (WC trệt nằm dưới thang).
 {
   const lv = levels[1], { s, f, y, wh } = lv, yc = y + wh, xr = W - EXT;
   slab(s, 0, W, -BAL, D, y, [STAIR_HOLE]);
@@ -1139,10 +1140,11 @@ function balcony(lv, B = BAL) {
     { from: 0.5, to: 3.0, bottom: 0.9, top: 2.3, kind: 'window', panels: 3 },
     { from: 3.3, to: 4.5, top: 2.7, kind: 'glassdoor', panels: 2 },
   ], M.wallExt);
-  wall(s, 'x', EXT, xr, Z_ST0 - 0.1, Z_ST0, y, wh, [{ from: 0.25, to: 1.15, top: 2.1, kind: 'door', swing: -1 }]);   // sau phòng đọc = mép trước lỗ thang
+  wall(s, 'x', EXT, xr, Z_ST0 - 0.1, Z_ST0, y, wh, [{ from: 0.95, to: 1.75, top: 2.1, kind: 'door', swing: -1 }]);   // sau PN2 = mép trước lỗ thang
   stairs(s, y, lv.h);
   lampAt(s, 3.3, y + 2.4, (Z_ST0 + Z_ST1) / 2, 0.8);                        // đèn giếng thang
-  wall(s, 'x', X_BR - 0.05, xr, Z_ST1, Z_ST1 + 0.1, y, wh, [{ from: 2.2, to: 4.6, bottom: 1.9, top: 2.5, kind: 'window', panels: 3 }]);   // sau lỗ thang = tường trước PN2, ô kính cao lấy sáng giếng thang
+  // Sau lỗ thang = vách phòng đọc: kính suốt từ sàn tới trần, nhận sáng kính mái rơi xuống giếng thang
+  wall(s, 'x', X_BR - 0.05, xr, Z_ST1, Z_ST1 + 0.1, y, wh, [{ from: X_BR + 0.05, to: xr, top: wh, kind: 'window', panels: 4 }]);
   wall(s, 'z', Z_ST1 + 0.1, D - EXT, X_BR - 0.05, X_BR + 0.05, y, wh, [
     { from: 6.5, to: 7.3, top: 2.1, kind: 'door', swing: 1 },
     { from: 10.1, to: 10.8, top: 2.1, kind: 'door', swing: 1 },
@@ -1156,39 +1158,39 @@ function balcony(lv, B = BAL) {
   ], M.wallExt);
 
   room(lv, 'Ban công', 0.1, W - 0.1, -BAL + 0.1, 0, M.tileOut);
-  room(lv, 'Phòng đọc sách', EXT, xr, EXT, Z_ST0 - 0.1, M.woodFloor);
+  room(lv, 'Phòng ngủ 2', EXT, xr, EXT, Z_ST0 - 0.1, M.woodFloor);
   room(lv, 'Sảnh thang', EXT, X_ST, Z_ST0, Z_ST1, M.woodFloor, { area: false });
   room(lv, 'Cầu thang', X_ST, xr, Z_ST0, Z_ST1, null, { label: false });
-  room(lv, 'Phòng ngủ 2', X_BR + 0.05, xr, Z_ST1 + 0.1, 9.9, M.woodFloor);
+  room(lv, 'Phòng đọc sách', X_BR + 0.05, xr, Z_ST1 + 0.1, 9.9, M.woodFloor);
   room(lv, 'WC', X_BR + 0.05, xr, 10.0, 11.4, M.tileWet);
   room(lv, 'Phòng ngủ 3', X_BR + 0.05, xr, 11.5, D - EXT, M.woodFloor);
   room(lv, 'Hành lang', EXT, X_BR - 0.05, Z_ST1, D - EXT, M.woodFloor, { label: false });
 
-  // Phòng đọc: mảng sơn đất nung trên vách sau, bàn dài gỗ sồi dưới cửa sổ + 3 ghế đệm màu, đèn bàn, laptop, sách,
-  // rèm cuốn; giá sách cao áp tường phải; sofa đọc sách (ngủ khách được) áp tường trái, bàn trà, thảm, đèn cây
-  panel(s, 'x', 1.3, xr, y, y + 1.85, Z_ST0 - 0.1, -1, M.paintTerra);
-  table(f, 0.6, 2.9, EXT + 0.05, EXT + 0.7, y, 0.75, M.wood);
-  [M.mustard, M.sage, M.blush].forEach((m, i) => chair(f, 1.0 + i * 0.75, 1.15, y, 'z-', m));
-  tableLamp(f, 0.75, 0.45, y + 0.75, 0);
-  box(f, 1.4, 1.8, y + 0.75, y + 0.765, 0.4, 0.66, M.steel);                // laptop
-  box(f, 1.4, 1.8, y + 0.765, y + 1.0, 0.37, 0.385, M.screen);
-  bookStack(f, 2.3, 0.45, y + 0.75, 4);
+  // Phòng ngủ 2 (mặt tiền): giường quay đầu vào tường trái, nhìn ra cửa kính ban công; tủ áo áp tường phải; rèm cuốn
+  bedroomSet(lv, 1.5, xr, 1.6, 2.8, { blanket: M.blanket[1], head: M.cream, throwM: M.terracotta, paint: M.paintBlue, rugM: M.rug1, artM: M.art[1], left: true });
   box(f, 0.5, 3.0, y + 2.25, y + 2.7, EXT + 0.015, EXT + 0.025, M.cream);   // rèm cuốn
-  shelf(f, xr - 0.35, xr, 1.2, 3.6, y, 2.3, 6, 'books');                    // giá sách cao
-  rug(f, 1.2, 3.6, 1.45, 3.15, y, M.rug3, M.cream);
-  sofa(f, EXT, 1.05, 1.3, 3.0, y, 'x0', M.fabric2);
-  for (const [z, m] of [[1.65, M.sage], [2.65, M.terracotta]]) box(f, 0.5, 0.63, y + 0.5, y + 0.84, z - 0.17, z + 0.17, m);
-  cyl(f, 0.35, 0.04, 1.8, y + 0.4, 2.15, M.wood, { seg: 36 });
-  cyl(f, 0.2, 0.38, 1.8, y + 0.19, 2.15, M.lacquer, { r2: 0.18, seg: 28 });
-  bookStack(f, 1.75, 2.05, y + 0.42);
-  chair(f, 3.0, 2.15, y, 'x-', M.mustard);
-  floorLamp(f, 0.45, 1.15, y, 0.5);
-  ceilingLight(f, 2.5, 2.0, yc, 1);
   // Sảnh thang: tranh, đèn ốp trần
   art(f, 'z', Z_ST0 + 0.4, Z_ST0 + 1.6, y + 1.3, y + 1.9, EXT, 1, M.art[2]);
   ceilingLight(f, 1.0, Z_SP + 0.05, yc, 0, 0.14);
-  // PN2, WC, PN3 (phần dư khi dời thang ra trước 0,6 m chia đều: PN2 + 0,3, PN3 + 0,3)
-  bedroomSet(lv, 7.35, X_BR + 0.05, 8.55, 9.75, { blanket: M.blanket[1], head: M.cream, throwM: M.terracotta, paint: M.paintBlue, rugM: M.rug1, artM: M.art[1] });
+  // Phòng đọc (giữa nhà, sau vách kính giếng thang): mảng sơn đất nung + bàn dài gỗ sồi áp tường phải, 2 ghế, đèn bàn,
+  // laptop, sách; giá sách thấp áp vách WC (chừa ô kính cao của WC); sofa đọc sách áp vách hành lang, bàn trà, thảm, đèn cây
+  panel(s, 'z', Z_ST1 + 0.1, 9.9, y, y + 1.85, xr, -1, M.paintTerra);
+  table(f, xr - 0.65, xr, 6.9, 8.5, y, 0.75, M.wood);
+  [M.mustard, M.sage].forEach((m, i) => chair(f, xr - 0.95, 7.3 + i * 0.8, y, 'x+', m));
+  tableLamp(f, xr - 0.2, 7.05, y + 0.75, 0);
+  box(f, xr - 0.5, xr - 0.24, y + 0.75, y + 0.765, 7.45, 7.85, M.steel);   // laptop
+  box(f, xr - 0.205, xr - 0.19, y + 0.765, y + 1.0, 7.45, 7.85, M.screen);
+  bookStack(f, xr - 0.3, 8.25, y + 0.75, 4);
+  shelf(f, X_BR + 0.2, xr - 0.1, 9.55, 9.9, y, 1.8, 5, 'books');
+  rug(f, 1.55, 3.4, 7.4, 9.2, y, M.rug3, M.cream);
+  sofa(f, X_BR + 0.05, X_BR + 0.9, 7.6, 9.0, y, 'x0', M.fabric2);
+  for (const [z, m] of [[7.95, M.sage], [8.65, M.terracotta]]) box(f, X_BR + 0.25, X_BR + 0.38, y + 0.5, y + 0.84, z - 0.17, z + 0.17, m);
+  cyl(f, 0.3, 0.04, 2.6, y + 0.4, 8.3, M.wood, { seg: 36 });
+  cyl(f, 0.17, 0.38, 2.6, y + 0.19, 8.3, M.lacquer, { r2: 0.15, seg: 28 });
+  bookStack(f, 2.55, 8.2, y + 0.42);
+  floorLamp(f, 1.55, 9.28, y, 0.5);
+  ceilingLight(f, 3.05, 8.15, yc, 1);
+  // WC, PN3 (phần dư khi dời thang ra trước 0,6 m chia đều: phòng giữa + 0,3, PN3 + 0,3)
   bathroom(f, X_BR + 0.05, xr, 10.0, 11.4, y, yc, { vanity: 1.45, toilet: 2.5 });
   bedroomSet(lv, 12.35, X_BR + 0.05, 13.5, 14.7, { blanket: M.blanket[2], head: M.fabric2, throwM: M.sage, paint: M.paintBlush, rugM: M.rug3, artM: M.art[2] });
   // Hành lang trái
