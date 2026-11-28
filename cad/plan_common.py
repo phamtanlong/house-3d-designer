@@ -61,6 +61,7 @@ async def draw(call, opt, *, intent, level, stair, area_note, site=None):
 
     opt: walls, openings, rooms [(tên, điểm đặt nhãn)], stairs [((x, y), hướng, rẽ[, {ghi đè thông số thang}])],
          furniture [(tên catalogue, x, y, góc)], voids [ô trống gạch chéo], outlines [đa giác kín, vd. chiếu nghỉ],
+         hidden [đa giác kín nét đứt, vd. phần thang trên mặt cắt], lines [đường hở, vd. đường đi thang],
          labels [(chữ, (x, y))], title / idea / pros / cons (thuyết minh).
     stair: thông số thang mặc định của tầng; site(call): vẽ phần ngoài nhà (ban công, sân trước).
     """
@@ -87,6 +88,8 @@ async def draw(call, opt, *, intent, level, stair, area_note, site=None):
         await checked(call, "entity_create_line", x1=x0, y1=y1, x2=x1, y2=y0, color=8, linetype="HIDDEN")
     for pts in opt.get("outlines", []):
         await checked(call, "entity_create_polyline", points=[list(p) for p in pts], closed=True)
+    for pts in opt.get("hidden", []):
+        await checked(call, "entity_create_polyline", points=[list(p) for p in pts], closed=True, layer="HIDDEN")
     for pts in opt.get("lines", []):
         await checked(call, "entity_create_polyline", points=[list(p) for p in pts], closed=False)
     for text, (x, y) in opt.get("labels", []):
@@ -124,7 +127,8 @@ def render_png(dxf, png, region=None, inches=(10.5, 14), dpi=170):
     ax.set_axis_off()
     cfg = Configuration(background_policy=BackgroundPolicy.WHITE, color_policy=ColorPolicy.BLACK)
     Frontend(RenderContext(doc), MatplotlibBackend(ax), config=cfg).draw_layout(doc.modelspace(), finalize=True)
-    if region:
+    if region:      # finalize của ezdxf tự đổi khổ hình theo bản vẽ: đặt lại để mọi file cùng một tỉ lệ
+        fig.set_size_inches(inches)
         ax.set_aspect("equal", adjustable="box")
         ax.set_xlim(region[0], region[2])
         ax.set_ylim(region[1], region[3])

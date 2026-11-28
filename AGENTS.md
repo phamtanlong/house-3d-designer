@@ -21,9 +21,29 @@ This repo holds the design for a Vietnamese tube house (nhà ống) 5 × 15 m. I
   - Tum (directly above Lầu 1): phòng thờ, phòng giặt, sân phơi đồ
 - Floor heights: trệt 3.6 m, lầu 3.4 m, tum 3.0 m.
 
+### Crosswise stair round (user, 2026-11-28) — overrides the stair rules below
+- The user asked to **ignore the current 3D** (`index.html`, `pa6.html`) and redo 10 options with a **crosswise stair** ("cầu thang ngang nhà"): the first step is in the **left half of the living room** (x < 2500, left as seen from the street = 2D x) and the stair climbs **toward the right wall**.
+- Extra requirements: the **reading room is a separate room touching the balcony** (Lầu 1 front); the Trệt back facade **keeps an emergency exit door**.
+- Still applied: crosswise WC, 1 m corridor = flight width (left band x 200–1200), no separate lightwell (only the skylight over the stair hole), Lầu 1 → tum stair stacked on the Trệt stair.
+- `cad/ngang_options.py` draws PA1–PA10, each with **Trệt + Lầu 1** (PA7 also **Tum**), into `cad/out/ngang/` (`PA<n>_tret|lau1|tum.dxf|png`, `PA<n>.png` = all floors at the same scale + notes, `ngang_so_sanh.png`). Stair types are hand-drawn (`U2`, `UW`, `L`, `LW`, `U3`; 20 risers, going 260, flight 1000); on Trệt the part above the cut (after `CUT` = 8 treads) is dashed via the new `draw()` key `hidden`. Back zones: `bz_window` (WC + bedroom with back window), `bz_san` (the 2026-11-13 back zone), `bz_pn` (bedroom only, WC elsewhere).
+- **User chose PA7** (2026-11-28): U crosswise stair with 5 winders against the right wall, **flights 1.1 m wide** (`UW(4000, 1880, 1100)` / `pa7.html` `ST_W = 1.1`; the winder square is as wide as a flight). **Stair moved 0.6 m toward the front** (user, 2026-11-28): flight 1 x 1.88→3.70 at y 4.0–5.1, winders x 3.70–4.80, flight 2 back to x 1.88 at y 5.2–6.3, 100 open gap between the flights. The front rooms lost 0.6 m; the space freed behind went to the bedrooms ("chia đều cho các phòng ngủ"): Trệt PN1 +0.6 (only bedroom on that floor; kitchen keeps 4.6 × 3.7 and just moves forward), Lầu 1 PN2 +0.3 and PN3 +0.3. The whole tum (front wall, phòng thờ, laundry, back wall: covered part y 0.4–8.65) moved forward with the stair so phòng thờ keeps 15.2 m²; the sân phơi gained 0.6 m. Areas now: khách 17.5, bếp + ăn 17.0, PN1 14.7, WC trệt 2.6 · phòng đọc 17.0, PN2 12.25, WC 4.9, PN3 11.55 · phòng thờ 15.2, khu giặt 9.4, sân phơi 28.3. Trệt: khách | stair, WC 1.7 × 1.5 under flight 2 (door from the 1.7 m left passage, kept clear: no shoe shelf, floor lamp in the front corner) | bếp + ăn | PN1 with back window + left corridor to the exit door. Lầu 1: reading room + balcony | stair hall | PN2 | WC 3.5 × 1.4 | PN3. Tum: front terrace | phòng thờ (altar against the back wall, facing the street) | hall + open laundry (right wall), open to the stair well behind a rail | sân phơi with polycarbonate cover; door to sân phơi x 2.7–3.5.
+- **Balcony 1.6 m deep** (user, 2026-11-28: +0.4 m, "nếu cần thì xây thêm trụ"): `BAL = 1.6` in `pa7.html` and `BAL = 1600` in `cad/ngang_options.py` (PA7 only; other options keep the 1.2 m `balcony`). The tum front terrace above (its roof) projects the same 1.6 m. Two 220 × 300 columns at the outer corners (x 0–0.22 and 4.78–5.0, y −1.6…−1.3) stand in the front yard and run up to the tum slab; they are visible plastered columns, not part of the hidden `frame` toggle. Edge beam at the balcony edge, side beams from −1.6. 2D: `deck()` site draws the 1.6 m balcony / terrace with the columns (option key `sites`).
+- **Stair = RC, open** (user, 2026-11-28: "cầu thang bê tông, không dựa tường 2 bên; bỏ tường quanh thang, nhất là phía bếp cho thoáng; các phòng phải kín để bật điều hoà"):
+  - `stairs(g, y0, H, {front, back, inner1})` in `pa7.html`: each flight is a sloped RC waist slab (120) with steps on top, extruded from its side profile; flight 1 starts on the floor, flight 2 bears on the hole-edge beam; the 5 winders are one RC block on the right party wall. No spine wall: metal balustrades on the inner edges, plus `front` (living side) and `back` (kitchen side) on Trệt; `inner1: false` = wall handrail only (Trệt, where the WC wall is). It returns `f2Under(x)`, the flight-2 soffit height.
+  - Removed walls: the spine wall on every floor, the full-height wall between the winders and the kitchen, the wall above the WC guarding flight 2 (now a balustrade), the tum wall behind the stair hole (now a glass rail). The cabinet under the winders is gone so air passes from the living room to the kitchen under the stair.
+  - Kept closed for air-conditioning: PN1, PN2, PN3, reading room and phòng thờ now have **door leaves** (`kind: 'door'`); the 2026-11-13 "no door leaves" rule does not apply to `pa7.html`. The Trệt living + kitchen stay open to the Lầu 1 hall through the stair hole.
+- **PA7 3D lives in `pa7.html`**, a copy of `index.html` whose model blocks (KÍCH THƯỚC, `stairs()`, `bathroom()`, TRỆT, LẦU 1, TUM, MÁI, KẾT CẤU, footprint) were rewritten for PA7; `backBedroom` and the old grid constants are gone.
+  - Model coordinates = 2D plan / 1000. Everything is built inside the group `world` (`scale.x = -1`, `position.x = W`) so that, seen from the street, plan-left is on the left (the old `index.html` shows the mirror image). Labels, sky spot lights and lamps live in `world` too; `lroot` stops at `world`.
+  - World ↔ model x: `toWorldX(x) = W - x`. Used by `WALK_START`, `whereAmI` (zones are in model x) and the sun (`sunDir(p)` is negated in x before placing the sun). New code that reads world positions must convert.
+  - Trệt WC under flight 2: `vwall()` (vertical wall from an [x, y] polygon) builds its front wall in the flight gap up to the flight-2 soffit; the left/right walls also stop at the soffit; the part behind the stair (`Z_ST1` → `zw = Z_ST1 + 0.4`) is only 2.3 m high with its own ceiling and a triangular closure up to the soffit, so the kitchen sees over it to the stair.
+  - Frame axes: z 0 · 2.0 · 4.0 (stair front) · 6.3 (stair back) · 10.5 · 15 (+ tum front/back walls). Water tank above the laundry, not above the altar.
+  - **No plant pots** (user, 2026-11-28: they blocked the walkways): every `plant()` call, the `plant()` helper, the balcony planter box and the unused `M.plant/pot/potGray/trunk` materials were removed from `pa7.html`. Don't add plants back unless asked.
+  - Checked in headless Chromium through a throwaway copy with `window.__dbg`: no console errors, room areas match the 2D sheet, walk mode climbs trệt → lầu 1 → tum, exits through the back door, sun and night modes run.
+- **Next:** user feedback on `pa7.html` / PA7 Tum.
+
 ### Layout rules (user, 2026-11-13) — apply to every floor and every new option
 - **WC oriented crosswise** ("quay ngang"): long side along the house width (x), short side along the depth (y). Never draw a WC whose long side runs front-to-back.
-- **Stair runs along the length** (flights parallel to y) on the **right side** of the house, against the right party wall (x up to 4800). No crosswise stairs, no left-side stairs.
+- **Stair runs along the length** (flights parallel to y) on the **right side** of the house, against the right party wall (x up to 4800). No crosswise stairs, no left-side stairs. *(Superseded 2026-11-28 by the crosswise stair round above.)*
 - **Corridor width front-to-back = stair width.** The corridor beside the stair keeps that width all the way through the house.
 - Everything drawn before these rules is superseded: Lầu 1 PA1–PA5 still have the stair on the left or crosswise. Trệt has been redrawn under the rules (2026-11-13); `index.html` got the new stair the same day (see 3D below).
 - How the rules are drawn (Trệt): right band x 3800–4800 (clear 1000) = stair + corridor, corridor partition axis x 3750; rooms in the left band x 200–3700 (3.5 m). The stair sits inside the corridor band and blocks it, so the stair end that faces the house interior must border an open common room (khách/ăn) that runs ≥ 900 past the stair end; otherwise nobody can get from the left band into the corridor. Enclosed rooms beside a stair need their door before the stair foot.
@@ -173,6 +193,7 @@ OPTIONS["PA<n>"] (spec dict, data only)
 - `cad/`: 2D generators and helpers (Python).
 - `cad/out/`: Lầu 1 outputs (`PA*.dxf|png`, `lau1_so_sanh.png`). **Committed**: generated files are tracked.
 - `cad/out/tret/`: Trệt outputs (`PA1–PA7`, `tret_so_sanh.png`, a 4-column grid).
+- `cad/out/ngang/`: crosswise-stair round (PA1–PA10, Trệt + Lầu 1 each, `ngang_so_sanh.png` 5-column grid).
 - `.omp/`: `mcp.json`, the AutoCAD MCP server config.
 - `removed-dont-care/`: archived experiments (Planner5D fetch/convert, a furniture_tool web app). Ignore it. It is not in `.gitignore`, so it shows as untracked.
 
@@ -184,6 +205,7 @@ $PY cad/floor1_options.py            # all Lầu 1 options + rebuild lau1_so_san
 $PY cad/floor1_options.py PA3        # one option (comparison sheet NOT rebuilt → may be stale)
 $PY cad/tret_options.py PA1 PA7      # subset ≥2 → sheet OVERWRITTEN with only these options
 $PY cad/tret_options.py              # all Trệt options + tret_so_sanh.png
+$PY cad/ngang_options.py             # crosswise stair PA1–PA10 (Trệt + Lầu 1) + ngang_so_sanh.png
 
 $PY cad/mcp_call.py search_tools '{"query":"stair"}'      # explore MCP tools
 $PY cad/mcp_call.py describe_tool '{"name":"arch_stair"}'
@@ -306,7 +328,8 @@ open index.html                       # 3D; needs internet for the CDN
 - `cad/floor1_options.py`: Lầu 1 `STAIR`, `bedroom()`, `balcony`, `OPTIONS`, `main(ids)`. The docstring still mentions Lầu 2 (stale).
 - `cad/tret_options.py`: Trệt presets (`stair2`, `back_block`, …), `yard`, `OPTIONS` PA1–PA7, `main(ids)`, `OUT_T`.
 - `cad/mcp_call.py`: `ROOT`, `CONFIG`, `session()`, CLI.
-- `index.html`: the whole 3D app (HTML UI, CSS, module script).
+- `index.html`: the whole 3D app (HTML UI, CSS, module script). `pa6.html`: the same app with Lầu 1 = PA6. `pa7.html`: the app rebuilt for the chosen crosswise-stair PA7 (all floors, mirrored `world` group; see Crosswise stair round).
+- `cad/ngang_options.py`: crosswise-stair round PA1–PA10 (stair builders, back-zone helpers, `OPTIONS`, PA7 tum, sheets).
 - `.omp/mcp.json`: MCP server `autocad`.
 
 ## Runtime/Tooling Preferences
