@@ -241,16 +241,25 @@ def bz_window(w, y, level, glass=False):
     return ops, [("WC", (2700, y + 1300)), (pn, (1450, 13350))], furn, labels
 
 
-def bz_pn(w, y, level):
-    """Khối sau không WC: hành lang trái ra mặt hậu + PN có cửa sổ mặt hậu (WC nằm chỗ khác)."""
-    (w.add("COR", (1250, y), (1250, 14900)).op("COR", y + 150, y + 950, "DP", DOOR)
-     .add("PNF", (1250, y), (4900, y)))
+def bz_pn(w, y, level, right=False):
+    """Khối sau không WC: hành lang 1 m ra mặt hậu + PN có cửa sổ mặt hậu (WC nằm chỗ khác).
+    right=False: hành lang trái, PN dải phải; right=True: PN dải trái, hành lang + cửa thoát hiểm bên phải."""
+    xc = 3750 if right else 1250
+    (w.add("COR", (xc, y), (xc, 14900)).op("COR", y + 150, y + 950, "DP", DOOR)
+     .add("PNF", (100, y) if right else (1250, y), (3750, y) if right else (4900, y)))
     pn = "PHÒNG NGỦ 1" if level == 0 else "PHÒNG NGỦ 3"
-    ops = [back(1700, 4400, "SP", WINDOW), back(300, 1100, "DX", DOOR) if level == 0 else back(300, 1100, "SX", WINDOW)]
+    xd = (3900, 4700) if right else (300, 1100)
+    ops = [back(600, 3300, "SP", WINDOW) if right else back(1700, 4400, "SP", WINDOW),
+           back(*xd, "DX", DOOR) if level == 0 else back(*xd, "SX", WINDOW)]
     c = (y + 14800) // 2 + 100
-    furn = bed_e(c) + [put("wardrobe", 1300, 14800 - 1300, "W")]
-    labels = [("H.LANG", (300, y + 1700))] + ([("THOÁT HIỂM", (280, 14150))] if level == 0 else [])
-    return ops, [(pn, (1450, 13350))], furn, labels
+    if right:
+        furn = [put("double_bed", 200, c - 800, "W"), put("nightstand", 200, c - 1300, "W"),
+                put("nightstand", 200, c + 800, "W"), put("wardrobe", 3100, 14800 - 1300, "E")]
+    else:
+        furn = bed_e(c) + [put("wardrobe", 1300, 14800 - 1300, "W")]
+    xl = 3850 if right else 300
+    labels = [("H.LANG", (xl, y + 1700))] + ([("THOÁT HIỂM", (xl - 20, 14150))] if level == 0 else [])
+    return ops, [(pn, (700, 14550) if right else (1450, 13350))], furn, labels
 
 
 def bz_san(w, y, level, glass=False):
@@ -468,13 +477,14 @@ S = UW(4000, 1880, 1100)        # vế 1,1 m; thang dời ra trước 0,6 m (ch�
 w = (Walls().add("SP", (1880, 5150), (3700, 5150))
      .add("WL", (1880, 5150), (1880, 6750)).op("WL", 5300, 6000, "DW", DOOR)
      .add("WB", (1880, 6750), (3700, 6750)).add("WR", (3700, 5150), (3700, 6750)))
-ops, rooms, furn, lab = bz_pn(w, 10550, 0)          # PN1 nhận cả 0,6 m dư phía sau (bếp giữ nguyên)
+ops, rooms, furn, lab = bz_pn(w, 10550, 0, right=True)   # PN1 dải trái (+0,6 m dư phía sau), hành lang + cửa thoát hiểm phải
 COLS = [rect(0, -BAL, 220, -BAL + 300), rect(4780, -BAL, 5000, -BAL + 300)]   # 2 trụ đỡ ban công 1,6 m
 T = floor(w, [front(500, 4500, "C1", SHOPFRONT)] + ops, [("KHÁCH + ĂN + BẾP", (2300, 3650)), ("WC", (2500, 6300))]
           + rooms,
           living(2300) + [put("shower_tray", 2750, 5800, "N"), put("wc", 2150, 6000, "N"),
                           put("wall_basin", 3050, 5200, "S")]
-          + kitchen_e(6350) + [put("dining_table_4", 1900, 7400, "S"), put("kitchen_counter", 1300, 9900, "N")]
+          + [put("kitchen_counter", 4200, 6350, "E"), put("dining_table_4", 1900, 7400, "S"),
+             put("fridge", 200, 9850, "N"), put("kitchen_counter", 900, 9900, "N")]   # sau dãy bếp phải trống tới hành lang
           + furn,
           lab + [("BẾP + ĂN", (1600, 9700)), ("2 TRỤ ĐỠ BAN CÔNG", (2300, -1300))], outlines=COLS)
 w = Walls()
@@ -487,12 +497,13 @@ L1 = floor(w, ops1 + ops, [("P. ĐỌC SÁCH", (1500, 3650)), ("SẢNH + THANG",
            f1 + bed_e(8150) + [put("wardrobe", 1300, 8550, "W")] + furn, lab)
 option("PA7", "THANG U NGANG BẬC XOAY GỌN + WC DƯỚI GẦM THANG", S,
        "Thang BTCT vế rộng 1,1 m (bản thang nghiêng, không tựa tường, giữa 2 vế để hở có lan can). Trệt: khách | thang "
-       "U bậc xoay dài 2,9 m, dưới vế 2 là WC 1,7 x 1,5 m | bếp + ăn lớn 4,2 m mở thông ra thang | PN1 14,7 m² cửa sổ sau, hành "
-       "lang ra cửa thoát hiểm. Lầu 1: phòng đọc 17 m² + ban công sâu 1,6 m (2 trụ đỡ ở góc, đứng trên sân trước) | sảnh | "
+       "U bậc xoay dài 2,9 m, dưới vế 2 là WC 1,7 x 1,5 m | bếp + ăn lớn 4,2 m mở thông ra thang | PN1 14,7 m² dải trái, cửa "
+       "sổ sau | hành lang phải ra cửa thoát hiểm. Lầu 1: phòng đọc 17 m² + ban công sâu 1,6 m (2 trụ đỡ ở góc, đứng trên sân trước) | sảnh | "
        "PN2 | WC | PN3. Tum: sân thượng trước | phòng thờ (bàn thờ tựa tường sau, nhìn ra mặt tiền) | sảnh + khu giặt mở ra "
        "giếng thang | sân phơi có mái lấy sáng. Các phòng có cửa đóng kín để bật điều hoà.",
        ["Thang gọn (2,9 m ngang), vế rộng 1,1 m: lối đi trái rộng 1,7 m, thoáng", "WC trệt nằm gọn dưới vế 2 (trần 2,0..3,3 m)",
-        "Thang BTCT để hở: gió và ánh sáng kính mái đi từ khách qua thang tới bếp", "Bếp + ăn và PN1 trệt rộng nhất các "
+        "Thang BTCT để hở: gió và ánh sáng kính mái đi từ khách qua thang tới bếp",
+        "Cửa thoát hiểm ở góc sau phải: gió vào đi chéo qua bếp + bàn ăn tới thang và mặt tiền", "Bếp + ăn và PN1 trệt rộng nhất các "
         "phương án", "PN1, PN3 có cửa sổ mặt hậu"],
        ["5 bậc xoay: phía trong hẹp, trẻ nhỏ / người già phải đi phía tường", "Bậc đầu ở x 1,88 m (sát giữa nhà)",
         "WC trệt và WC lầu 1 không chồng nhau (2 trục ống)", "WC trệt mở ra lối đi gần phòng khách",

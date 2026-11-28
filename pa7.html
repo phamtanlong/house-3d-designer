@@ -889,28 +889,31 @@ function fruitBowl(g, x, z, y) {
   cyl(g, 0.14, 0.06, x, y + 0.03, z, M.woodLight, { r2: 0.16, seg: 28 });
   for (const [dx, dz, m] of [[0.05, 0, M.mustard], [-0.05, 0.03, M.terracotta], [0, -0.05, M.plant3]]) sphere(g, 0.045, x + dx, y + 0.09, z + dz, m);
 }
-// Tủ áo trắng 3 cánh áp vách trái (x0 → x0 + 0.58), khe cánh đen + tay nắm đồng
-function wardrobe(g, x0, z0, z1, y, n = 3) {
-  box(g, x0, x0 + 0.58, y, y + 2.4, z0, z1, M.lacquer);
-  for (let i = 1; i < n; i++) { const z = z0 + (z1 - z0) * i / n; box(g, x0 + 0.58, x0 + 0.59, y + 0.05, y + 2.35, z - 0.004, z + 0.004, M.metal); }
-  for (let i = 1; i < n; i++) { const z = z0 + (z1 - z0) * i / n; box(g, x0 + 0.59, x0 + 0.61, y + 0.9, y + 1.5, z - 0.05, z - 0.03, M.brass); }
+// Tủ áo trắng 3 cánh áp vách tại x0, mở về phía x tăng (face 1: thân x0 → x0 + 0.58) hoặc x giảm (face -1),
+// khe cánh đen + tay nắm đồng
+function wardrobe(g, x0, z0, z1, y, n = 3, face = 1) {
+  const X = d => x0 + face * d, P = (a, b) => (a < b ? [a, b] : [b, a]);
+  box(g, ...P(X(0), X(0.58)), y, y + 2.4, z0, z1, M.lacquer);
+  for (let i = 1; i < n; i++) { const z = z0 + (z1 - z0) * i / n; box(g, ...P(X(0.58), X(0.59)), y + 0.05, y + 2.35, z - 0.004, z + 0.004, M.metal); }
+  for (let i = 1; i < n; i++) { const z = z0 + (z1 - z0) * i / n; box(g, ...P(X(0.59), X(0.61)), y + 0.9, y + 1.5, z - 0.05, z - 0.03, M.brass); }
 }
-// Bộ phòng ngủ: giường đầu áp tường phải (z zb0 → zb0 + 1.6), 2 tủ đầu giường + đèn bàn, tủ áo áp vách x xw (z w0 → w1),
-// thảm, tranh + mảng sơn nhấn sau đầu giường, đèn ốp trần
-function bedroomSet(lv, zb0, xw, w0, w1, { blanket, head, throwM, paint, rugM, artM }) {
+// Bộ phòng ngủ: giường đầu áp tường biên phải (left: tường biên trái) (z zb0 → zb0 + 1.6), 2 tủ đầu giường + đèn bàn,
+// tủ áo áp vách x xw (z w0 → w1, mở ra phía giường), thảm, tranh + mảng sơn nhấn sau đầu giường, đèn ốp trần
+function bedroomSet(lv, zb0, xw, w0, w1, { blanket, head, throwM, paint, rugM, artM, left = false }) {
   const { s, f, y, wh } = lv;
-  panel(s, 'z', zb0 - 0.35, zb0 + 1.95, y, y + 2.6, W - EXT, -1, paint);
-  rug(f, 2.15, 4.3, zb0 - 0.25, zb0 + 1.85, y, rugM, M.cream);
-  bed(f, 2.75, W - EXT, zb0, zb0 + 1.6, y, 'x1', blanket, head, throwM);
+  const X = x => (left ? W - x : x), P = (a, b) => (left ? [W - b, W - a] : [a, b]), wall0 = X(W - EXT), dir = left ? 1 : -1;
+  panel(s, 'z', zb0 - 0.35, zb0 + 1.95, y, y + 2.6, wall0, dir, paint);
+  rug(f, ...P(2.15, 4.3), zb0 - 0.25, zb0 + 1.85, y, rugM, M.cream);
+  bed(f, ...P(2.75, W - EXT), zb0, zb0 + 1.6, y, left ? 'x0' : 'x1', blanket, head, throwM);
   for (const z of [zb0 - 0.5, zb0 + 1.65]) {
-    box(f, 4.35, W - EXT, y, y + 0.48, z, z + 0.45, M.wood);
-    box(f, 4.34, 4.35, y + 0.32, y + 0.34, z + 0.15, z + 0.3, M.brass);
+    box(f, ...P(4.35, W - EXT), y, y + 0.48, z, z + 0.45, M.wood);
+    box(f, ...P(4.34, 4.35), y + 0.32, y + 0.34, z + 0.15, z + 0.3, M.brass);
   }
-  tableLamp(f, 4.57, zb0 - 0.28, y + 0.48, 0);
-  tableLamp(f, 4.57, zb0 + 1.87, y + 0.48, 0);
-  wardrobe(f, xw, w0, w1, y);
-  art(f, 'z', zb0 + 0.3, zb0 + 1.3, y + 1.35, y + 1.95, W - EXT - 0.012, -1, artM);
-  ceilingLight(f, 3.2, zb0 + 0.8, y + wh, 1);
+  tableLamp(f, X(4.57), zb0 - 0.28, y + 0.48, 0);
+  tableLamp(f, X(4.57), zb0 + 1.87, y + 0.48, 0);
+  wardrobe(f, xw, w0, w1, y, 3, left ? -1 : 1);
+  art(f, 'z', zb0 + 0.3, zb0 + 1.3, y + 1.35, y + 1.95, wall0 - dir * 0.012, dir, artM);
+  ceilingLight(f, X(3.2), zb0 + 0.8, y + wh, 1);
 }
 
 // WC ngang dọc tường sau z1, từ trái sang: tủ lavabo gỗ + chậu đặt bàn + gương tròn viền LED (từ x = vanity),
@@ -992,8 +995,9 @@ function balcony(lv, B = BAL) {
 }
 
 // ================== TẦNG TRỆT ==================
-// Từ trước ra sau: phòng khách | cầu thang U ngang (bậc đầu ở x 2.0, đi lên về phía tường phải), lối đi trái 1,8 m,
-// WC 1,7 × 1,5 m dưới vế 2 | bếp + ăn | phòng ngủ 1 (cửa sổ mặt hậu) + hành lang trái 1 m ra cửa thoát hiểm.
+// Từ trước ra sau: phòng khách | cầu thang U ngang (bậc đầu ở x 1.88, đi lên về phía tường phải), lối đi trái 1,7 m,
+// WC 1,7 × 1,5 m dưới vế 2 | bếp + ăn | phòng ngủ 1 dải trái (cửa sổ mặt hậu) + hành lang phải 1 m ra cửa thoát hiểm:
+// gió vào cửa thoát hiểm (góc sau phải) đi chéo qua bếp + bàn ăn tới cầu thang và mặt tiền.
 {
   const lv = levels[0], { s, f, y, wh } = lv, yc = y + wh, xr = W - EXT;
   slab(s, 0, W, 0, D, y);
@@ -1017,11 +1021,12 @@ function balcony(lv, B = BAL) {
   box(s, X_ST + 0.05, xwl, y + hc, y + hc + 0.1, Z_ST1, zw, M.slab);         // trần phần sau WC
   vwall(s, [[X_ST + 0.05, y + hc], [xc, y + hc], [X_ST + 0.05, under(X_ST + 0.05)]], Z_ST1 - 0.05, Z_ST1 + 0.05);   // bịt khe trần WC – đáy bản thang
   // Tầng trệt thông suốt: khách → lối đi trái → bếp + ăn; phòng ngủ 1 + hành lang sau
-  wall(s, 'x', X_BR + 0.05, xr, 10.5, 10.6, y, wh);                       // tường trước PN1
-  wall(s, 'z', 10.5, D - EXT, X_BR - 0.05, X_BR + 0.05, y, wh, [{ from: 10.7, to: 11.5, top: 2.1, kind: 'door', swing: 1 }]);
+  const xcor = W - X_BR;                                                     // 3.75: trục vách hành lang phải
+  wall(s, 'x', EXT, xcor + 0.05, 10.5, 10.6, y, wh);                        // tường trước PN1
+  wall(s, 'z', 10.5, D - EXT, xcor - 0.05, xcor + 0.05, y, wh, [{ from: 10.7, to: 11.5, top: 2.1, kind: 'door', swing: -1 }]);
   wall(s, 'x', EXT, xr, D - EXT, D, y, wh, [
-    { from: 0.3, to: 1.1, top: 2.1, kind: 'door', swing: 1 },             // cửa thoát hiểm
-    { from: 1.7, to: 4.4, bottom: 0.9, top: 2.3, kind: 'window', panels: 3 },
+    { from: 0.6, to: 3.3, bottom: 0.9, top: 2.3, kind: 'window', panels: 3 },
+    { from: 3.9, to: 4.7, top: 2.1, kind: 'door', swing: 1 },             // cửa thoát hiểm
   ], M.wallExt);
 
   room(lv, 'Phòng khách', EXT, xr, EXT, Z_ST0, M.tile);
@@ -1031,8 +1036,8 @@ function balcony(lv, B = BAL) {
   room(lv, 'WC', X_ST + 0.05, xwl, Z_SP + 0.1, zw, M.tileWet);
   room(lv, 'Bếp + ăn', EXT, xr, zw + 0.1, 10.5, M.tile);
   room(lv, 'Bếp + ăn', xwr, xr, Z_ST1, zw + 0.1, M.tile, { label: false });
-  room(lv, 'Phòng ngủ 1', X_BR + 0.05, xr, 10.6, D - EXT, M.woodFloor);
-  room(lv, 'Hành lang', EXT, X_BR - 0.05, 10.5, D - EXT, M.tile, { label: false });
+  room(lv, 'Phòng ngủ 1', EXT, xcor - 0.05, 10.6, D - EXT, M.woodFloor);
+  room(lv, 'Hành lang', xcor + 0.05, xr, 10.5, D - EXT, M.tile, { label: false });
 
   // Phòng khách: rèm 2 bên cửa kính, tủ giày treo + gương tròn, sofa sage + gối, bàn trà tròn, thảm,
   // vách TV sơn navy + lam gỗ dọc trên tường phải, kệ TV treo, tranh, đèn ốp trần + đèn cây
@@ -1076,7 +1081,7 @@ function balcony(lv, B = BAL) {
   cyl(f, 0.22, 0.02, xwl - 0.32, y + 1.45, Z_SP + 0.112, M.mirror, { axis: 'z', seg: 36 });
   ceilingLight(f, 2.5, zw - 0.25, y + 2.3, 0, 0.12);
   // Bếp chữ I áp tường phải ngay sau ô bậc xoay: tủ dưới sage + mặt đá, ốp gạch thẻ, tủ trên trắng + LED, máy hút mùi,
-  // bếp từ, chậu rửa; tủ lạnh nối tiếp. Quầy phụ + tủ trên áp tường trước phòng ngủ 1.
+  // bếp từ, chậu rửa. Tủ lạnh + quầy phụ + tủ trên áp tường trước phòng ngủ 1 (xem dưới).
   const ks = Z_ST1 + 0.05, ke = ks + 2.4;                                    // ngay sau ô bậc xoay
   box(f, xr - 0.52, xr, y, y + 0.1, ks, ke, M.black);
   box(f, xr - 0.58, xr, y + 0.1, y + 0.82, ks, ke, M.sage);
@@ -1096,16 +1101,18 @@ function balcony(lv, B = BAL) {
   cyl(f, 0.012, 0.3, xr - 0.06, y + 1.01, ke - 0.65, M.steel);
   beam(f, V(xr - 0.06, y + 1.15, ke - 0.65), V(xr - 0.22, y + 1.15, ke - 0.65), 0.02, 0.02, M.steel);
   box(f, xr - 0.6, xr - 0.32, y + 0.86, y + 0.88, ks + 0.25, ks + 0.6, M.woodLight);   // thớt
-  box(f, xr - 0.65, xr, y, y + 1.85, ke + 0.05, ke + 0.7, M.steel);          // tủ lạnh
-  box(f, xr - 0.665, xr - 0.65, y + 0.2, y + 1.6, ke + 0.36, ke + 0.38, M.metal);
-  box(f, xr - 0.6, xr, y + 1.9, y + 2.4, ke + 0.05, ke + 0.7, M.lacquer);
-  box(f, 1.35, 3.7, y, y + 0.1, 9.95, 10.5, M.black);                       // quầy phụ
-  box(f, 1.3, 3.7, y + 0.1, y + 0.82, 9.9, 10.5, M.sage);
-  box(f, 1.28, 3.72, y + 0.82, y + 0.86, 9.88, 10.5, M.quartz);
-  panel(s, 'x', 1.3, 3.7, y + 0.86, y + 1.5, 10.5, -1, M.subway);
-  box(f, 1.3, 3.7, y + 1.5, y + 2.25, 10.15, 10.5, M.lacquer);
-  box(f, 2.9, 3.4, y + 0.86, y + 1.16, 10.05, 10.45, M.steel);              // lò vi sóng
-  fruitBowl(f, 1.8, 10.2, y + 0.86);
+  // Quầy phụ + tủ lạnh áp tường trước phòng ngủ 1 (dải trái); sau dãy bếp phải để trống tới hành lang phải,
+  // không gì chắn luồng gió từ cửa thoát hiểm vào bếp
+  box(f, 0.2, 0.8, y, y + 1.85, 9.85, 10.5, M.steel);                       // tủ lạnh
+  box(f, 0.62, 0.64, y + 0.2, y + 1.6, 9.835, 9.85, M.metal);
+  box(f, 0.2, 0.8, y + 1.9, y + 2.4, 10.05, 10.5, M.lacquer);
+  box(f, 0.95, 3.3, y, y + 0.1, 9.95, 10.5, M.black);                       // quầy phụ
+  box(f, 0.9, 3.3, y + 0.1, y + 0.82, 9.9, 10.5, M.sage);
+  box(f, 0.88, 3.32, y + 0.82, y + 0.86, 9.88, 10.5, M.quartz);
+  panel(s, 'x', 0.9, 3.3, y + 0.86, y + 1.5, 10.5, -1, M.subway);
+  box(f, 0.9, 3.3, y + 1.5, y + 2.25, 10.15, 10.5, M.lacquer);
+  box(f, 2.5, 3.0, y + 0.86, y + 1.16, 10.05, 10.45, M.steel);              // lò vi sóng
+  fruitBowl(f, 1.4, 10.2, y + 0.86);
   // Bàn ăn gỗ sồi dọc nhà + 4 ghế đệm sage, bát đĩa, giỏ trái cây, 2 đèn thả chao đất nung
   const zd = 8.25;
   table(f, 2.0, 2.8, zd - 0.7, zd + 0.7, y, 0.75, M.wood);
@@ -1113,11 +1120,11 @@ function balcony(lv, B = BAL) {
   for (const z of [zd - 0.35, zd + 0.35]) for (const x of [2.2, 2.6]) plates(f, x, z, y + 0.75);
   fruitBowl(f, 2.4, zd, y + 0.75);
   for (const z of [zd - 0.35, zd + 0.35]) pendant(f, 2.4, z, yc, 1.5, z < zd ? 1 : 0, M.terracotta);
-  // Phòng ngủ 1 + hành lang ra cửa thoát hiểm
-  bedroomSet(lv, 11.9, X_BR + 0.05, 13.5, 14.7, { blanket: M.blanket[0], head: M.cream, throwM: M.mustard, paint: M.paintSage, rugM: M.rug2, artM: M.art[0] });
-  ceilingLight(f, 0.7, 12.5, yc, 0, 0.14);
-  art(f, 'z', 11.8, 13.0, y + 1.3, y + 1.9, EXT, 1, M.art[1]);
-  box(f, 0.6, 0.8, y + 2.25, y + 2.35, D - EXT - 0.06, D - EXT, M.led);      // đèn trên cửa thoát hiểm
+  // Phòng ngủ 1 (dải trái, giường quay đầu vào tường trái, tủ áo áp vách hành lang) + hành lang phải ra cửa thoát hiểm
+  bedroomSet(lv, 11.9, xcor - 0.05, 13.5, 14.7, { blanket: M.blanket[0], head: M.cream, throwM: M.mustard, paint: M.paintSage, rugM: M.rug2, artM: M.art[0], left: true });
+  ceilingLight(f, (xcor + xr) / 2, 12.5, yc, 0, 0.14);
+  art(f, 'z', 11.8, 13.0, y + 1.3, y + 1.9, xr, -1, M.art[1]);
+  box(f, 4.2, 4.4, y + 2.25, y + 2.35, D - EXT - 0.06, D - EXT, M.led);      // đèn trên cửa thoát hiểm
 }
 
 // ================== LẦU 1 ==================
